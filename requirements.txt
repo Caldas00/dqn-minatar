@@ -1,0 +1,7 @@
+torch>=2.2
+gymnasium==1.4.0
+ale-py==0.12.1
+minatar==1.0.15
+numpy
+opencv-python
+pytest

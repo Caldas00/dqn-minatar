@@ -1,0 +1,21 @@
+{
+  "last": {
+    "step": 5000000,
+    "n_episodes": 100,
+    "mean_score": 22.13,
+    "mean_maxq": 4.353295315370743,
+    "mean_return": 4.107243882713415,
+    "bias": 0.2460514326573282,
+    "n_states": 47762
+  },
+  "best": {
+    "step": 4800000,
+    "selection_score": 26.0,
+    "n_episodes": 100,
+    "mean_score": 18.91,
+    "mean_maxq": 4.5735315715962255,
+    "mean_return": 3.6732738199560773,
+    "bias": 0.9002577516401482,
+    "n_states": 45588
+  }
+}
