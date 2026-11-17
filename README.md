@@ -31,7 +31,12 @@ A finished run is never retrained.
 
 ## Trained models
 
-`MODELS/runs_paper_<game>/minatar_<game>_<algo>_s<seed>/` holds one finished run each
-(Asterix and Space Invaders, DQN and Double DQN, seeds 0–5): `q_last.pt` and `q_best.pt` (networks),
-`eval.csv` (score, max Q, true return and bias over training), `final.json` (final evaluation),
-`train.csv`, `episodes.csv` and `config.json` (the exact settings).
+`MODELS/<set>/minatar_<game>_<algo>_s<seed>/` holds one finished run each (DQN and Double DQN):
+`q_last.pt` and `q_best.pt` (networks), `eval.csv` (score, max Q, true return and bias over training),
+`final.json` (final evaluation), `train.csv`, `episodes.csv` and `config.json` (the exact settings).
+
+| Set | Settings | Seeds |
+|---|---|---|
+| `runs_paper_asterix`, `runs_paper_space_invaders` | defaults (target update every 4000 steps) | 0–5 |
+| `runs_paper_breakout` | defaults | 0–2 |
+| `runs_tuned_asterix` | `--target_update 12000` | 0–3 |
