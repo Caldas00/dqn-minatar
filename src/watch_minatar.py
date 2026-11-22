@@ -1,8 +1,8 @@
 """Watch a trained MinAtar agent play one game.
 
-    python watch_minatar.py runs_paper_asterix/minatar_asterix_dqn_s0            # last network, saves an mp4 and opens it
-    python watch_minatar.py runs_paper_asterix/minatar_asterix_dqn_s0 --best     # the best network (q_best.pt)
-    python watch_minatar.py runs_paper_asterix/minatar_asterix_dqn_s0 --live     # window instead of a video (q to quit)
+    python3 src/watch_minatar.py MODELS/runs_paper_asterix/minatar_asterix_dqn_s0            # last network, saves an mp4 and opens it
+    python3 src/watch_minatar.py MODELS/runs_paper_asterix/minatar_asterix_dqn_s0 --best     # the best network (q_best.pt)
+    python3 src/watch_minatar.py MODELS/runs_paper_asterix/minatar_asterix_dqn_s0 --live     # window instead of a video (q to quit)
 
 Settings (game, network, action set) are read from the run's config.json. Each 10x10 cell is drawn in
 the colour of the object in it; the agent plays with epsilon 0.05, as in the evaluations.

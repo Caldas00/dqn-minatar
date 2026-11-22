@@ -15,7 +15,7 @@ Output (<out>/minatar_<game>_<algo>_s<seed>/): config.json, train.csv, episodes.
 and bias = Q estimate - true return), q_last.pt, q_best.pt (network with the best periodic evaluation
 score, as the paper keeps), final.json (last and best network, each on 100 new episodes).
 
-    python dqn_minatar.py --game asterix --algo double --seed 0 --device mps --out runs_paper
+    python3 src/dqn_minatar.py --game asterix --algo double --seed 0 --device mps --out runs_paper
 """
 import argparse
 import collections

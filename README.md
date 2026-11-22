@@ -1,16 +1,20 @@
 # DQN vs Double DQN on MinAtar
 
+    src/       training and watching (dqn_minatar.py, dqn.py, watch_minatar.py)
+    MODELS/    the trained runs
+    claim_b/   analysis for Claim B and its results
+
 ## Setup (once)
 
     python3 -m venv .venv
     source .venv/bin/activate
     pip install -r requirements.txt
 
-In every new terminal: `source .venv/bin/activate`
+In every new terminal: `source .venv/bin/activate`. Run all commands from the repository root.
 
-## Run
+## Train
 
-    python3 dqn_minatar.py --game asterix --algo dqn --seed 0 --device mps --out runs_paper
+    python3 src/dqn_minatar.py --game asterix --algo dqn --seed 0 --device mps --out runs_paper
 
 | Flag | Values |
 |---|---|
@@ -20,14 +24,12 @@ In every new terminal: `source .venv/bin/activate`
 | `--device` | `cpu`, `mps` (Mac), `cuda` (NVIDIA) |
 | `--out` | folder for the results |
 
-All other settings have the defaults used in the project; `python3 dqn_minatar.py --help` lists them.
-
-If a run stops, run the same command again: it continues from its last checkpoint.
-A finished run is never retrained.
+All other settings have the defaults used in the project; `python3 src/dqn_minatar.py --help` lists them.
+If a run stops, run the same command again: it continues from its last checkpoint. A finished run is never retrained.
 
 ## Watch an agent play
 
-    python3 watch_minatar.py runs_paper/minatar_asterix_dqn_s0
+    python3 src/watch_minatar.py MODELS/runs_paper_asterix/minatar_asterix_dqn_s0
 
 ## Trained models
 
@@ -40,10 +42,10 @@ A finished run is never retrained.
 | `runs_paper_<game>` (asterix, breakout, freeway, seaquest, space_invaders) | defaults (target update every 4000 steps) | 0–5 |
 | `runs_tuned_asterix` | `--target_update 12000` | 0–5 |
 
-## Analysis
+## Claim B: overestimation
 
-    python3 analyze.py
+    python3 claim_b/reeval_greedy.py --workers 6    # once: evaluates every run with epsilon 0 (about 1 h)
+    python3 claim_b/analyze_claim_b.py             # tables and figures in claim_b/results/
 
-Reads `MODELS/` and writes `results/`: `summary.md` (per-game table, Double-minus-DQN differences per seed,
-pooled sign tests for Claims B and C), `per_run.csv`, and three figures: bias over training,
-score over training, and final bias against final score.
+`claim_b/results/summary.md` measures the bias three ways (final network, last 1M steps, greedy policy);
+`bias_over_training.png` and `claim_b_summary.png` are the figures.
