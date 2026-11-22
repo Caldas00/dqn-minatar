@@ -5,3 +5,5 @@ minatar==1.0.15
 numpy
 opencv-python
 pytest
+matplotlib
+scipy

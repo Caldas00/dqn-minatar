@@ -37,6 +37,13 @@ A finished run is never retrained.
 
 | Set | Settings | Seeds |
 |---|---|---|
-| `runs_paper_asterix`, `runs_paper_space_invaders` | defaults (target update every 4000 steps) | 0–5 |
-| `runs_paper_breakout` | defaults | 0–2 |
-| `runs_tuned_asterix` | `--target_update 12000` | 0–3 |
+| `runs_paper_<game>` (asterix, breakout, freeway, seaquest, space_invaders) | defaults (target update every 4000 steps) | 0–5 |
+| `runs_tuned_asterix` | `--target_update 12000` | 0–5 |
+
+## Analysis
+
+    python3 analyze.py
+
+Reads `MODELS/` and writes `results/`: `summary.md` (per-game table, Double-minus-DQN differences per seed,
+pooled sign tests for Claims B and C), `per_run.csv`, and three figures: bias over training,
+score over training, and final bias against final score.
