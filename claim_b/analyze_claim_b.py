@@ -5,16 +5,16 @@
 Bias = mean max_a Q(s, a) over the states visited in evaluation minus the discounted return actually obtained
 from those states (positive = overestimation). Bias % = bias / true return. Measured three ways:
 
-    B1  final network, 100 fresh episodes, epsilon 0.05 (final.json, the paper's evaluation policy)
-    B2  average of the periodic evaluations of the last 1M steps, epsilon 0.05 (eval.csv): less noise
-    B3  final network, 100 fresh episodes, epsilon 0 (eval_greedy.json from claim_b/reeval_greedy.py): max Q and the
+    M1  final network, 100 fresh episodes, epsilon 0.05 (final.json, the paper's evaluation policy)
+    M2  average of the periodic evaluations of the last 1M steps, epsilon 0.05 (eval.csv): less noise
+    M3  final network, 100 fresh episodes, epsilon 0 (eval_greedy.json from claim_b/reeval_greedy.py): max Q and the
         return then refer to the same greedy policy, so exploration cannot inflate the bias
 
 Outputs in claim_b/results/:
     summary.md               the three tables, paired Double-minus-DQN tests per game, pooled sign tests
     per_run.csv              one row per run
     bias_over_training.png   bias % during training, mean over seeds with a standard-error band
-    claim_b_summary.png      bias % per seed and game: B2 (left) and B3 (right)
+    claim_b_summary.png      bias % per seed and game: M2 (left) and M3 (right)
 """
 import argparse
 import csv
@@ -44,17 +44,17 @@ SHORT = {"runs_tuned_asterix": "Asterix\ntuned"}
 MAIN = [f for f, _ in SETS if f.startswith("runs_paper_")]  # the 5 games with default settings
 ALGOS = ("dqn", "double")
 LABEL = {"dqn": "DQN", "double": "Double DQN"}
-COLOR = {"dqn": "#2a78d6", "double": "#eb6834"}  # fixed order: slot 1 blue, slot 2 orange
+COLOR = {"dqn": "#d62a2a", "double": "#2a78d6"}  # DQN red, Double DQN blue
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
-WINDOW = 1_000_000  # B2: the last 1M steps
+WINDOW = 1_000_000  # M2: the last 1M steps
 
 MEASURES = [  # (key, title, note)
-    ("final", "B1. Final network, epsilon 0.05",
+    ("final", "M1. Final network, epsilon 0.05",
      "100 fresh episodes with the paper's evaluation policy (5% random actions)."),
-    ("window", "B2. Last 1M steps, epsilon 0.05",
+    ("window", "M2. Last 1M steps, epsilon 0.05",
      "Average of the ~20 periodic evaluations between 4M and 5M steps: less noise than a single point."),
-    ("greedy", "B3. Final network, greedy (epsilon 0)",
-     "The same 100 fresh episodes as B1 with epsilon 0, so max Q and the return refer to the same greedy "
+    ("greedy", "M3. Final network, greedy (epsilon 0)",
+     "The same 100 fresh episodes as M1 with epsilon 0, so max Q and the return refer to the same greedy "
      "policy and the bias is not inflated by exploration."),
 ]
 

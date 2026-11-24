@@ -2,7 +2,7 @@
 
 6 seeds per algorithm, 5M steps. Mean ± standard error over seeds. Bias = mean max Q − discounted true return of the same states (positive = overestimation); bias % = bias / true return. Paired tests use Double DQN minus DQN for the same seed.
 
-### B1. Final network, epsilon 0.05
+### M1. Final network, epsilon 0.05
 
 100 fresh episodes with the paper's evaluation policy (5% random actions).
 
@@ -17,7 +17,7 @@
 
 5 games pooled: Double DQN has the lower bias in **23/30** seed pairs, sign test p = 0.0052.
 
-### B2. Last 1M steps, epsilon 0.05
+### M2. Last 1M steps, epsilon 0.05
 
 Average of the ~20 periodic evaluations between 4M and 5M steps: less noise than a single point.
 
@@ -32,9 +32,9 @@ Average of the ~20 periodic evaluations between 4M and 5M steps: less noise than
 
 5 games pooled: Double DQN has the lower bias in **27/30** seed pairs, sign test p = 8.4e-06.
 
-### B3. Final network, greedy (epsilon 0)
+### M3. Final network, greedy (epsilon 0)
 
-The same 100 fresh episodes as B1 with epsilon 0, so max Q and the return refer to the same greedy policy and the bias is not inflated by exploration.
+The same 100 fresh episodes as M1 with epsilon 0, so max Q and the return refer to the same greedy policy and the bias is not inflated by exploration.
 
 | Set | Bias % DQN | Bias % Double | Double lower (seeds) | p (paired t) | DQN bias > 0 |
 |---|---|---|---|---|---|
