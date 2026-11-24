@@ -36,4 +36,13 @@ Average of the ~20 periodic evaluations between 4M and 5M steps: less noise than
 
 The same 100 fresh episodes as B1 with epsilon 0, so max Q and the return refer to the same greedy policy and the bias is not inflated by exploration.
 
-(not available yet: run `python3 claim_b/reeval_greedy.py` first)
+| Set | Bias % DQN | Bias % Double | Double lower (seeds) | p (paired t) | DQN bias > 0 |
+|---|---|---|---|---|---|
+| Asterix | +60 ± 18 | +11 ± 6 | 6/6 | 0.020 | 6/6 |
+| Breakout | +61 ± 3 | +50 ± 2 | 5/6 | 0.031 | 6/6 |
+| Freeway | +10 ± 2 | +7 ± 2 | 5/6 | 0.206 | 6/6 |
+| Seaquest | +28 ± 7 | +14 ± 8 | 5/6 | 0.116 | 6/6 |
+| Space Invaders | +39 ± 6 | +34 ± 9 | 3/6 | 0.291 | 6/6 |
+| Asterix, tuned (target update 12k) | +33 ± 13 | +2 ± 7 | 4/6 | 0.079 | 6/6 |
+
+5 games pooled: Double DQN has the lower bias in **24/30** seed pairs, sign test p = 0.0014.

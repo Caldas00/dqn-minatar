@@ -1,0 +1,11 @@
+{
+  "n_episodes": 100,
+  "mean_score": 27.57,
+  "mean_maxq": 9.509551678774331,
+  "mean_return": 6.391456966036071,
+  "bias": 3.1180947127382597,
+  "n_states": 31356,
+  "eps": 0.0,
+  "weights": "q_last.pt",
+  "env_seed": 20001
+}
