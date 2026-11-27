@@ -41,6 +41,12 @@ If a run stops, run the same command again: it continues from its last checkpoin
 |---|---|---|
 | `runs_paper_<game>` (asterix, breakout, freeway, seaquest, space_invaders) | defaults (target update every 4000 steps) | 0–5 |
 | `runs_tuned_asterix` | `--target_update 12000` | 0–5 |
+| `runs_noise1_asterix` | `--reward_noise 1.0` | 0–5 |
+| `runs_noise025_breakout`, `runs_noise05_breakout` | `--reward_noise 0.25` / `0.5` | 0–5 |
+| `runs_pilot_g999_breakout`, `runs_pilot_lr1e3_breakout` | `--gamma 0.999` / `--lr 0.001`, 1M steps (eval files only) | 0–1 |
+
+`--reward_noise σ` adds zero-mean Gaussian noise (std σ) to the rewards the agent learns from;
+scores and evaluations always use the true rewards.
 
 ## Claim B: overestimation
 

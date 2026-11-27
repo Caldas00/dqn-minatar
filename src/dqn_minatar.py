@@ -156,6 +156,9 @@ def get_args(argv=None):
     p.add_argument("--net", choices=["paper", "minatar"], default="paper",
                    help="paper: ~1.67M params like the Double DQN paper; minatar: the small MinAtar-paper net")
     p.add_argument("--sticky", type=float, default=0.1)
+    p.add_argument("--reward_noise", type=float, default=0.0,
+                   help="std of zero-mean Gaussian noise added to the rewards the agent LEARNS from (scores and "
+                        "evaluations use the true rewards); more noise -> more overestimation")
     p.add_argument("--no_ramping", action="store_true", help="turn difficulty ramping off")
     p.add_argument("--full_actions", dest="full_actions", action="store_true", help="all 6 actions (default, as MinAtar's DQN)")
     p.add_argument("--minimal_actions", dest="full_actions", action="store_false",
@@ -222,6 +225,7 @@ def train(args):
     resume = os.path.exists(ckpt_path)
     if resume:
         old = json.load(open(cfg_path))["args"]
+        old.setdefault("reward_noise", 0.0)  # runs started before this option existed had no noise
         diff = {k: (old.get(k), v) for k, v in vars(args).items() if k not in _FREE_KEYS and old.get(k) != v}
         if diff:
             raise SystemExit(f"{name}: settings differ from the run being resumed (old, new): {diff}\n"
@@ -229,6 +233,7 @@ def train(args):
     else:
         torch.manual_seed(args.seed)  # same seed => same initial network for dqn and double
     rng = np.random.default_rng(args.seed)
+    noise_rng = np.random.default_rng([args.seed, 1])  # separate stream: with reward_noise 0 nothing changes
 
     q = MinAtarQ(shape[0], len(actions), args.net).to(device)
     tq = MinAtarQ(shape[0], len(actions), args.net).to(device)
@@ -251,6 +256,8 @@ def train(args):
             getattr(rb, k)[: len(ck["rb"][k])] = ck["rb"][k]
         rb.n = ck["rb"]["n"]
         rng.bit_generator.state = ck["rng"]
+        if "noise_rng" in ck:
+            noise_rng.bit_generator.state = ck["noise_rng"]
         env = pickle.loads(ck["env"])
         s, ep_ret, ep_len = ck["s"], ck["ep_ret"], ck["ep_len"]
         last_copy, loss_val, bq = ck["last_copy"], ck["loss_val"], ck["bq"]
@@ -286,7 +293,7 @@ def train(args):
         save_ckpt(ckpt_path, dict(
             step=step, q=q.state_dict(), tq=tq.state_dict(), opt=opt.state_dict(),
             rb=dict(n=rb.n, **{k: getattr(rb, k)[:n] for k in ("s", "s2", "a", "r", "d")}),
-            rng=rng.bit_generator.state, env=pickle.dumps(env), s=s, ep_ret=ep_ret, ep_len=ep_len,
+            rng=rng.bit_generator.state, noise_rng=noise_rng.bit_generator.state, env=pickle.dumps(env), s=s, ep_ret=ep_ret, ep_len=ep_len,
             last_copy=last_copy, loss_val=loss_val, bq=bq, elapsed=elapsed + time.time() - t0,
             best_score=best["score"], best_step=best["step"], best_q=best["q"]))
 
@@ -304,7 +311,8 @@ def train(args):
                 a = int(q(torch.as_tensor(s, device=device).unsqueeze(0)).argmax())
         r, term = env.act(actions[a])
         s2 = obs_of(env)
-        rb.add(s, a, float(r), s2, float(term))  # a time-capped episode is not terminal
+        r_learn = float(r) + (noise_rng.normal(0.0, args.reward_noise) if args.reward_noise > 0 else 0.0)
+        rb.add(s, a, r_learn, s2, float(term))  # a time-capped episode is not terminal
         ep_ret, ep_len = ep_ret + r, ep_len + 1
         if term or ep_len >= args.train_max_steps:
             ep_log.write(dict(step=step, score=ep_ret, length=ep_len))
