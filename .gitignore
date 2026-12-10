@@ -1,6 +1,9 @@
 .DS_Store
 __pycache__/
 .venv/
+.venv-atari/
+atari_runs/
+.pytest_cache/
 .ipynb_checkpoints/
 ckpt.pt*
 *.tar.gz

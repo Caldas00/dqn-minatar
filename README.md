@@ -12,6 +12,8 @@
 
 In every new terminal: `source .venv/bin/activate`. Run all commands from the repository root.
 
+For Full Atari, see the [Atari implementation report](ATARI_IMPLEMENTATION_REPORT.md) for the Asterix protocol, separate environment setup, tests, and commands for training and resuming.
+
 ## Train
 
     python3 src/dqn_minatar.py --game asterix --algo dqn --seed 0 --device mps --out runs_paper
