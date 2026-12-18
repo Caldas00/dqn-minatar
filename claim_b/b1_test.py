@@ -42,11 +42,10 @@ def holm(p):
     """
     p = np.asarray(p, float)
     adj, run = np.empty(len(p)), 0.0
-    for rank, i in enumerate(np.argsort(p)):       # rank 0 = smallest p-value, i = its position in p
-        run = max(run, (len(p) - rank) * p[i])     # multiply by 5, 4, 3, ...; max() keeps the order (step 3)
-        adj[i] = min(1.0, run)                     # step 4
+    for rank, i in enumerate(np.argsort(p)): 
+        run = max(run, (len(p) - rank) * p[i])
+        adj[i] = min(1.0, run)
     return adj
-
 
 def fmt_p(p):
     """Format a p-value for the tables: very small values are shown as <0.0001."""
@@ -60,7 +59,7 @@ def main():
 
     out = [] # every result row
     # the markdown report
-    md = ["# B1: DQN overestimates on every game", "",
+    md = ["# B1 (3.1): DQN overestimates on every game", "",
           "One-sided one-sample t-test per game, H0: mean bias <= 0 vs H1: mean bias > 0, "
           "n = 6 seeds (df = 5). Bias in units of discounted return; bias % for reading only. "
           "Lower bound = one-sided 95% confidence bound for the mean bias. Holm over the 5 main games.", ""]
