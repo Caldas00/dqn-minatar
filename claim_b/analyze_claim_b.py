@@ -14,7 +14,7 @@ Outputs in claim_b/results/:
     summary.md               the three tables, paired Double-minus-DQN tests per game, pooled sign tests
     per_run.csv              one row per run
     bias_over_training.png   bias % during training, mean over seeds with a standard-error band
-    claim_b_summary.png      bias % per seed and game: M2 (left) and M3 (right)
+    claim_b_summary.png      bias % per seed and game: M2 (left) and M3 (right); both figures also as .pdf
 """
 import argparse
 import csv
@@ -38,9 +38,9 @@ SETS = [  # (folder in MODELS, title)
     ("runs_paper_freeway", "Freeway"),
     ("runs_paper_seaquest", "Seaquest"),
     ("runs_paper_space_invaders", "Space Invaders"),
-    ("runs_tuned_asterix", "Asterix, tuned (target update 12k)"),
+    ("runs_tuned_asterix", "Asterix, target update 12k"),
 ]
-SHORT = {"runs_tuned_asterix": "Asterix\ntuned"}
+SHORT = {"runs_paper_space_invaders": "Space\nInvaders", "runs_tuned_asterix": "Asterix\n12k"}
 MAIN = [f for f, _ in SETS if f.startswith("runs_paper_")]  # the 5 games with default settings
 ALGOS = ("dqn", "double")
 LABEL = {"dqn": "DQN", "double": "Double DQN"}
@@ -114,7 +114,7 @@ def style(ax):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):
         ax.spines[side].set_color(MUTED)
-    ax.tick_params(colors=MUTED, labelsize=8)
+    ax.tick_params(colors=MUTED, labelsize=10)
 
 
 def table(data, key, title, note):
@@ -155,27 +155,28 @@ def curves_figure(data, path):
             ax.fill_between(x[ok], m - se, m + se, color=COLOR[algo], alpha=0.18, linewidth=0)
             ax.plot(x[ok], m, color=COLOR[algo], linewidth=2, label=LABEL[algo])
         ax.axhline(0, color=MUTED, linewidth=0.8)
-        ax.set_title(title, fontsize=10, color=INK, loc="left")
+        ax.set_title(title, fontsize=12, color=INK, loc="left")
         style(ax)
     for ax in axes[1]:
-        ax.set_xlabel("training steps (millions)", fontsize=9, color=MUTED)
+        ax.set_xlabel("training steps (millions)", fontsize=11, color=MUTED)
     for ax in axes[:, 0]:
-        ax.set_ylabel("bias, % of true return", fontsize=9, color=MUTED)
-    axes[0, 0].legend(frameon=False, fontsize=9)
+        ax.set_ylabel("bias, % of true return", fontsize=11, color=MUTED)
+    axes[0, 0].legend(frameon=False, fontsize=10)
     fig.tight_layout()
     fig.savefig(path, dpi=160)
+    fig.savefig(os.path.splitext(path)[0] + ".pdf")  # vector version for the LaTeX report
     plt.close(fig)
 
 
 def summary_figure(data, path):
-    panels = [("window", "Last 1M steps, epsilon 0.05"), ("greedy", "Final network, greedy (epsilon 0)")]
+    panels = [("window", "M2: last 1M steps, ε = 0.05"), ("greedy", "M3: final network, greedy (ε = 0)")]
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), sharey=True)
     xs = np.arange(len(SETS))
     for ax, (key, title) in zip(axes, panels):
         ax.axhline(0, color=MUTED, linewidth=0.8)
-        ax.set_title(title, fontsize=10, color=INK, loc="left")
+        ax.set_title(title, fontsize=12, color=INK, loc="left")
         style(ax)
-        ax.set_xticks(xs, [SHORT.get(f, t) for f, t in SETS], fontsize=8)
+        ax.set_xticks(xs, [SHORT.get(f, t) for f, t in SETS], fontsize=10)
         if not complete(data, key):
             ax.text(0.5, 0.5, "run reeval_greedy.py first", transform=ax.transAxes, ha="center",
                     color=MUTED, fontsize=10)
@@ -188,11 +189,12 @@ def summary_figure(data, path):
                            edgecolor="white", linewidth=1, zorder=3, label=LABEL[algo] if i == 0 else None)
                 ax.hlines(np.mean(v), x0 - 0.12, x0 + 0.12, color=INK, linewidth=2, zorder=4)
         ax.axvline(len(SETS) - 1.5, color=GRID, linewidth=1)  # separates the tuned variant
-    axes[0].set_ylabel("bias, % of true return", fontsize=9, color=MUTED)
-    axes[0].legend(frameon=False, fontsize=9, loc="upper right")
-    fig.text(0.01, 0.01, "Dots: one seed each. Black bar: mean over the 6 seeds.", fontsize=8, color=MUTED)
+    axes[0].set_ylabel("bias, % of true return", fontsize=11, color=MUTED)
+    axes[0].legend(frameon=False, fontsize=10, loc="upper right")
+    fig.text(0.01, 0.01, "Dots: one seed each. Black bar: mean over the 6 seeds.", fontsize=9, color=MUTED)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(path, dpi=160)
+    fig.savefig(os.path.splitext(path)[0] + ".pdf")  # vector version for the LaTeX report
     plt.close(fig)
 
 
