@@ -1,0 +1,11 @@
+algorithm,field,n,first,last
+double,mean_score,8,18000000,25000000
+double,mean_maxq,8,18000000,25000000
+double,mean_return_life,8,18000000,25000000
+double,bias_life,8,18000000,25000000
+double,bias_game,8,18000000,25000000
+dqn,mean_score,25,1000000,25000000
+dqn,mean_maxq,25,1000000,25000000
+dqn,mean_return_life,4,22000000,25000000
+dqn,bias_life,4,22000000,25000000
+dqn,bias_game,4,22000000,25000000

@@ -1,0 +1,17 @@
+check,passed,detail
+dqn: periodic grid,True,"25 unique checkpoints 1,000,000-25,000,000 (expected 25)"
+double: periodic grid,True,"8 unique checkpoints 18,000,000-25,000,000 (expected 8)"
+periodic: bias_life = maxQ - return_life,True,"n=12, max |residual| = 8.04e-06"
+periodic: bias_game = maxQ - return_game,True,"n=12, max |residual| = 8.04e-06"
+final: bias_life = maxQ - return_life,True,"n=6, max |residual| = 2.91e-06"
+final: bias_game = maxQ - return_game,True,"n=6, max |residual| = 2.91e-06"
+final: MAE >= |signed bias|,True,required by definition (mean |e| >= |mean e|)
+dqn: best periodic checkpoint = 17M,True,"argmax periodic score 17,000,000 (5552.0) matches final_best row"
+double: best among OBSERVED checkpoints = 25M,True,consistent with recovered metadata (best = final); 1-17M cannot be checked because they are missing
+updates at 25M,True,"first update at decision 50,004, one per 4 decisions -> 6,237,500"
+dqn: emulator frames plausible,True,"100,417,217 frames = 4.0167 per decision (>4 due to reset no-ops)"
+double: emulator frames plausible,True,"100,407,383 frames = 4.0163 per decision (>4 due to reset no-ops)"
+eval seed,True,"SeedSequence([seed=0, non-periodic=1, 19]) reproduces 3144531634 (src/dqn.py run_eval)"
+dqn: periodic(25M) vs final(25M) score,True,"periodic 1671.5 vs held-out final 1671.0 (same network, different start seeds)"
+double: periodic(25M) vs final(25M) score,True,"periodic 6015.0 vs held-out final 6191.5 (same network, different start seeds)"
+precision note,True,DQN maxQ 1-21M recovered at <=3 decimals; DDQN 25M maxQ at 7 decimals (7.2162675); others full float

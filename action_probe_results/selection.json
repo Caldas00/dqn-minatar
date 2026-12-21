@@ -1,0 +1,13 @@
+{
+  "selected_at": "2026-12-15T23:07:32.3175678+01:00",
+  "budget": "full",
+  "device": "cuda",
+  "workers": 2,
+  "rates_states_per_hour": {
+    "cuda": 3266.9077221083667,
+    "cpu": 1256.9997454777158
+  },
+  "projected_minutes": 7.0525407999986784,
+  "buffered_minutes": 10.578811199998016,
+  "basis": "Faster verified local backend, full budget within time gate. Only timing and verification examined."
+}

@@ -1,0 +1,28 @@
+% Replaces the body of Table~\ref{tab:hyperparameters} (keep caption/label).
+% Source codes: P = paper appendix (van Hasselt et al., 2016); C = DQN code
+% released with Mnih et al. (2015); O = our choice (not tuned); B = compute budget.
+\caption{Hyperparameters of the Deep RL experiments. Source: P = appendix of \citet{vanHasselt2016}; C = DQN code released with \citet{mnih2015human}; O = our choice, fixed a priori and not tuned; B = reduced because of the compute budget. Both algorithms always share all values.}
+\label{tab:hyperparameters}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llll}
+\toprule
+\textbf{Hyperparameter} & \textbf{MinAtar (Claims 3--4)} & \textbf{Atari Asterix (Claim 4)} & \textbf{Source} \\
+\midrule
+Learning rate & $2.5\times10^{-4}$ & $2.5\times10^{-4}$ & P \\
+Optimizer & centered RMSProp, decay 0.95, & centered RMSProp, decay 0.95, & P; C (Atari) \\
+          & $\epsilon_{\mathrm{opt}}=0.01$ outside $\sqrt{\cdot}$ (PyTorch) & $0.01$ inside $\sqrt{\cdot}$ (as in C) & \\
+Discount factor $\gamma$ & 0.99 & 0.99 & P \\
+Batch size / update frequency & 32 / every 4 steps & 32 / every 4 decisions & P \\
+Replay capacity / warm-up & 100k / 5k steps & 1M / 50k decisions & O / P, C \\
+Target-network period $\tau$ & 4{,}000 steps (12{,}000 in variant) & 10{,}000 decisions & O / P \\
+Exploration $\epsilon$ (training) & $1\to0.1$ over 100k steps & $1\to0.1$ over 1M decisions after warm-up & O / P, C \\
+Learning reward & raw ($+\,\mathcal{N}(0,\sigma^2)$ in noise variant) & sign-clipped to $[-1,1]$ & O / P \\
+Training length & 5M steps (pilots: 1M) & 25M decisions ($\approx$100M frames) & B (paper: 50M) \\
+Periodic evaluation & every 50k steps, 10 episodes, $\epsilon=0.05$ & every 1M decisions, 100 episodes, $\epsilon=0.05$ & O / P \\
+Final evaluation & 100 episodes, $\epsilon\in\{0.05, 0\}$ & 100 episodes, $\epsilon\in\{0.05, 0\}$ & P ($\epsilon=0.05$), O \\
+Training seeds per algorithm & 6 (seeds 0--5; pilots 2) & 1 (seed 0) & B \\
+\bottomrule
+\end{tabular}
+\end{center}

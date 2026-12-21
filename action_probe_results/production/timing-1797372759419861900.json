@@ -1,0 +1,44 @@
+{
+  "elapsed_seconds": 301.0001840000041,
+  "workers": 2,
+  "jobs": [
+    {
+      "states": 64,
+      "caps": 18,
+      "trajectories": 3296,
+      "worker_peak_bytes": 1058713600
+    },
+    {
+      "states": 64,
+      "caps": 13,
+      "trajectories": 3680,
+      "worker_peak_bytes": 1060741120
+    },
+    {
+      "states": 64,
+      "caps": 5,
+      "trajectories": 3104,
+      "worker_peak_bytes": 1070759936
+    },
+    {
+      "states": 64,
+      "caps": 0,
+      "trajectories": 3264,
+      "worker_peak_bytes": 1073549312
+    },
+    {
+      "states": 64,
+      "caps": 12,
+      "trajectories": 3712,
+      "worker_peak_bytes": 1070759936
+    },
+    {
+      "states": 64,
+      "caps": 6,
+      "trajectories": 3328,
+      "worker_peak_bytes": 1073549312
+    }
+  ],
+  "states_per_hour": 4592.688222409795,
+  "resumed": true
+}

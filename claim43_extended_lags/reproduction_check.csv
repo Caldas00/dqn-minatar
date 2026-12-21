@@ -1,0 +1,4 @@
+lag,original_column,published,reproduced_mean,max_abs_run_diff
+0,r_bias_lag0,-0.85,-0.8463507321882384,0.0
+1,r_bias_lag1,0.37,0.36582350682275705,0.0
+2,r_bias_nonoverlap,0.02,0.02072141657982787,0.0

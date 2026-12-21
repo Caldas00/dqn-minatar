@@ -1,0 +1,12 @@
+% Claim 4 item for the itemize list in Section "Scope of reproducibility".
+% Replaces: \item \textbf{Claim 4:} \todo{precise and testable statement}.
+% Author: Matei Ciobanu. Internal labels: C1 -> 4.1, C3 -> 4.2, C4 -> 4.3,
+% C2 (performance throughout training) -> AUC/late score under 4.1,
+% C5 (target update frequency) -> extension in "Results beyond the paper".
+  \item \textbf{Claim 4 (Policy quality, stability and the harm of overestimation):} \citet{vanHasselt2016} state that Double DQN ``not only yields more accurate value estimates, but leads to much higher scores on several games'' and that ``this demonstrates that the overestimations of DQN were indeed leading to poorer policies'' (p.~1). Their Figure~3 shows that for Asterix and Wizard of Wor ``the scores drop when the overestimations begin'' and that ``learning with Double DQN is much more stable''. On Asterix, their Table~3 reports a no-op score of $15{,}150.00$ for Double DQN versus $6{,}011.67$ for DQN, after 50M decisions. We test three sub-claims:
+  \begin{itemize}
+    \item \textbf{4.1:} With the same training budget, Double DQN learns policies with higher evaluation scores than DQN.
+    \item \textbf{4.2:} Double DQN's performance deteriorates less during training (smaller drawdowns and less downside volatility).
+    \item \textbf{4.3:} Overestimation and performance are linked: increases in overestimation precede score decreases, and lower overestimation accompanies better policies.
+  \end{itemize}
+  We test 4.1--4.3 on the five MinAtar games with six matched seeds. We extend the test with reward-noise and target-update experiments, and we add one matched seed of full Atari Asterix trained for 25M decisions. This is half the paper's horizon, and the Atari run serves as descriptive evidence only. The robustness to human starts reported by \citet{vanHasselt2016} is not tested.

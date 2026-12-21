@@ -1,0 +1,48 @@
+% =====================================================================
+% Shared Deep RL methodology fills (Claims 3 and 4).
+% Each block below replaces one \todo{...} placeholder of the original
+% template. Inserted by: Matei Ciobanu. Facts verified against
+% src/dqn_minatar.py, src/dqn.py, MODELS/*/config.json.
+% The Claim 3 authors should check these blocks, since they describe the
+% runs that Claim 3 also uses.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% BLOCK M1 -- replaces "\todo{Deep RL implementation: authors' code vs.
+% re-implementation, available checkpoints/hyperparameters, and what was
+% missing.}" at the end of the first Methodology paragraph.
+% ---------------------------------------------------------------------
+\newcommand{\DeepRLOverview}{%
+No code was released for the Deep RL experiments either. We re-implemented DQN and Double DQN in PyTorch, once for MinAtar \citep{youngtian2019minatar} (Claims~3--4) and once for the Atari 2600 benchmark \citep{bellemare2013arcade} (Claim~4 only). Hyperparameters were taken from the appendix of \citet{vanHasselt2016}. Details that the paper omits, such as the replay warm-up, the exact RMSProp formulation and the evaluation seeds, were taken from the DQN code released with \citet{mnih2015human} or chosen by us; Table~\ref{tab:hyperparameters} gives the source of each value. No trained networks, learning curves or logs of the original study were available.}
+
+% ---------------------------------------------------------------------
+% BLOCK M2 -- replaces "\todo{describe the DQN/Double DQN neural network
+% architecture, TD loss function, replay buffer, target-network update
+% rule, exploration schedule, and any baselines.}"
+% ---------------------------------------------------------------------
+\newcommand{\DeepRLModel}{%
+DQN and Double DQN share all code except the bootstrap target (Equations~\ref{eq:dqn_target} and~\ref{eq:ddqn_target}). The online network is trained on minibatches of 32 transitions sampled uniformly from a replay buffer, with one gradient step every four agent steps. Each step minimizes the Huber (smooth-$\ell_1$) loss between $Q(S_t,A_t;\theta)$ and the target. The target is masked at terminal transitions. The target parameters $\theta^-$ are a hard copy of $\theta$, refreshed every $\tau$ agent steps. Exploration is $\epsilon$-greedy, with $\epsilon$ annealed linearly from $1$ to $0.1$. In Atari we use the network of \citet{mnih2015human}: convolutions with 32 filters of $8{\times}8$ (stride~4), 64 of $4{\times}4$ (stride~2) and 64 of $3{\times}3$ (stride~1), a 512-unit hidden layer and one linear output per action, all with ReLU activations, on $84{\times}84{\times}4$ inputs. For the $10{\times}10$ MinAtar inputs, the first two kernels become $4{\times}4$ (stride~1) and a padded $3{\times}3$. This keeps the flattened feature size (3{,}136), the dense head and the parameter count (about 1.67M versus 1.69M) of the Atari network. DQN is the only baseline for Double DQN.}
+
+% ---------------------------------------------------------------------
+% BLOCK M3 -- replaces "\todo{list exact environment names and versions,
+% observation/action spaces, rewards, episode lengths, and preprocessing
+% wrappers.}" in "Deep RL environments."
+% ---------------------------------------------------------------------
+\newcommand{\DeepRLEnvironments}{%
+MinAtar \citep{youngtian2019minatar} provides simplified versions of Asterix, Breakout, Freeway, Seaquest and Space Invaders. Observations are $10{\times}10{\times}n$ binary object planes, with $n = 4, 4, 7, 10, 6$ in this order. There is one simulator step per decision and no frame stacking or skipping. Sticky actions have probability $0.1$, difficulty ramping is enabled, and all six actions are available in every game. Agents learn from the raw, unclipped game rewards. Training episodes are capped at $10{,}000$ steps and evaluation episodes at $5{,}000$. For Claim~4 we also use Atari 2600 Asterix through Gymnasium~1.4.0 and ale-py~0.12.1 (\texttt{ALE/Asterix-v5}, minimal action set of 9 actions). We set the base frame skip to 1 and the sticky-action probability to 0, so the emulator dynamics are deterministic as in the original study. Preprocessing follows \citet{mnih2015human}. Each action is repeated for four frames. The maximum over the last two RGB frames is converted to luminance, resized to $84{\times}84$, and the last four results are stacked. Learning rewards are clipped to $[-1,1]$, and each game starts with 1 to 30 random no-op actions. A lost life masks the bootstrap target without ending the game. Training games are capped at $108{,}000$ frames and evaluation games at $18{,}000$ frames.}
+
+% ---------------------------------------------------------------------
+% BLOCK M4 -- replaces "\todo{explain Deep RL hyperparameter selection and
+% fill Table~\ref{tab:hyperparameters}.}" in "Hyperparameters".
+% ---------------------------------------------------------------------
+\newcommand{\DeepRLHyperparameters}{%
+The Deep RL hyperparameters were not tuned. Atari uses the values from the appendix of \citet{vanHasselt2016}, except that the horizon is 25M instead of 50M decisions because of compute limits. For MinAtar, the replay capacity, warm-up, exploration schedule and target period were scaled down a priori to the 5M-step budget. Table~\ref{tab:hyperparameters} lists all values.}
+
+% ---------------------------------------------------------------------
+% BLOCK M5 -- replaces "\todo{report hardware, per-run wall-clock time,
+% total GPU hours, and any scale reductions for Deep RL runs.}"
+% Wall-clock estimates: median logged training throughput (train.csv),
+% excluding evaluation; runs may have shared machines.
+% ---------------------------------------------------------------------
+\newcommand{\DeepRLCompute}{%
+The MinAtar runs were trained on Apple-silicon GPUs (MPS; Asterix and Seaquest), on CPUs (Breakout, Freeway and Space Invaders) and on CUDA GPUs (reward-noise runs and pilots). The logged training throughput implies about 6~hours (MPS) to 32~hours (CPU) per 5M-step run. Summed over the 108 runs with training logs, this is about 1{,}950 run-hours, excluding evaluation. Each Atari run used 25M decisions, 6{,}237{,}500 gradient updates and about 100.4M emulator frames on a RenkuLab GPU allocation. Its wall-clock time and the exact device model could not be recovered (Section~\ref{sec:c4-atari-data}). Compute determined three scale reductions: MinAtar instead of Atari for the multi-seed study, a single Atari game with one seed per algorithm, and half of the paper's 50M-decision Atari horizon.}

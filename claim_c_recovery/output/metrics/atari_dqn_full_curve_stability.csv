@@ -1,0 +1,2 @@
+algorithm,note,window,n_checkpoints,mean_score,time_avg_auc,sd_score,min_score,max_score,final_periodic,max_drawdown,relative_drawdown,downside_volatility,n_declines,mean_maxq,sd_maxq
+dqn,DQN only; no DDQN counterpart exists for 1-17M,1-25M,25,4227.56,4355.354166666667,1250.094990724038,649.5,5552.0,1671.5,3880.5,0.6989373198847262,395.8125,11,10.145456015319825,2.2800743994712684
