@@ -1,0 +1,9 @@
+analysis,algorithm,x,y,n,spearman_rho,note
+shared window 18-25M,dqn,mean_maxq,mean_score,8,-0.9285714285714287,descriptive; consecutive checkpoints of ONE run are autocorrelated - no p-value reported
+shared window 18-25M,dqn,bias_life,mean_score,4,-1.0,descriptive; consecutive checkpoints of ONE run are autocorrelated - no p-value reported
+"shared window 18-25M, first differences",dqn,d_maxq,d_score,7,-0.7142857142857144,descriptive; consecutive checkpoints of ONE run are autocorrelated - no p-value reported
+shared window 18-25M,double,mean_maxq,mean_score,8,-0.2380952380952381,descriptive; consecutive checkpoints of ONE run are autocorrelated - no p-value reported
+shared window 18-25M,double,bias_life,mean_score,8,-0.9523809523809524,descriptive; consecutive checkpoints of ONE run are autocorrelated - no p-value reported
+"shared window 18-25M, first differences",double,d_maxq,d_score,7,0.28571428571428575,descriptive; consecutive checkpoints of ONE run are autocorrelated - no p-value reported
+DQN after its best checkpoint 17-25M,dqn,mean_maxq,mean_score,9,-0.9500000000000001,descriptive; consecutive checkpoints of ONE run are autocorrelated - no p-value reported
+DQN full curve 1-25M,dqn,mean_maxq,mean_score,25,0.036923076923076927,descriptive; consecutive checkpoints of ONE run are autocorrelated - no p-value reported

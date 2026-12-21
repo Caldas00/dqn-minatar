@@ -1,0 +1,23 @@
+{
+  "counts": {
+    "branch_decisions": 7888276,
+    "branch_trajectories": 20384,
+    "cap_hits": 54,
+    "states": 384
+  },
+  "states_per_seed_and_source": {
+    "0/dqn": 32,
+    "0/double": 32,
+    "1/dqn": 32,
+    "1/double": 32,
+    "2/dqn": 32,
+    "2/double": 32,
+    "3/dqn": 32,
+    "3/double": 32,
+    "4/dqn": 32,
+    "4/double": 32,
+    "5/dqn": 32,
+    "5/double": 32
+  },
+  "unique_future_streams": 6144
+}

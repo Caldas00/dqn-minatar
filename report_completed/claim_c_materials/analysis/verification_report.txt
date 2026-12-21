@@ -1,0 +1,74 @@
+PASS 116 runs matched with claim_c runs.csv (got 116)
+PASS final_score identical to claim_c/results/data/runs.csv
+PASS final_bias identical to claim_c/results/data/runs.csv
+PASS best_score identical to claim_c/results/data/runs.csv
+PASS greedy_score identical to claim_c/results/data/runs.csv
+PASS greedy_bias identical to claim_c/results/data/runs.csv
+PASS 116 runs matched with audit/seed_metrics.csv (got 116)
+PASS late_mean identical to audit 'late_mean' (uniform 10-episode grid)
+PASS late_sd identical to audit 'late_sd' (uniform 10-episode grid)
+PASS mdd identical to audit 'drawdown' (uniform 10-episode grid)
+PASS auc_norm identical to audit 'auc_per_step' (uniform 10-episode grid)
+PASS late_bias identical to audit 'late_bias' (uniform 10-episode grid)
+PASS best_score identical to audit 'selected_score' (uniform 10-episode grid)
+PASS peak identical to audit 'peak' (uniform 10-episode grid)
+INFO r_bias_lag0 vs earlier 'bias_vs_score_lag0': max |diff| = 0.000 ; mean -0.846 vs -0.846
+PASS r_bias_lag0 consistent with earlier analysis (max diff < 0.15, same mean sign)
+INFO ac_score vs earlier 'score_diff_autocorr': max |diff| = 0.000 ; mean -0.418 vs -0.418
+PASS ac_score consistent with earlier analysis (max diff < 0.15, same mean sign)
+INFO r_bias_nonoverlap vs earlier 'bias_vs_score_nonoverlap': max |diff| = 0.000 ; mean +0.021 vs +0.021
+PASS r_bias_nonoverlap consistent with earlier analysis (max diff < 0.15, same mean sign)
+PASS \input file exists: math_commands.tex
+PASS \input file exists: sections/deeprl_methods.tex
+PASS \input file exists: sections/claim4_conclusion.tex
+PASS \input file exists: sections/claim4_scope.tex
+PASS \input file exists: sections/deeprl_hyperparameter_table.tex
+PASS \input file exists: sections/claim4_methods.tex
+PASS \input file exists: sections/claim4_results.tex
+PASS \input file exists: tables_claim4/tab_c4_primary.tex
+PASS \input file exists: tables_claim4/tab_c4_atari.tex
+PASS \input file exists: sections/claim4_additional.tex
+PASS \input file exists: sections/claim4_discussion.tex
+PASS \input file exists: sections/claim4_appendix.tex
+PASS \input file exists: tables_claim4/tab_c4_policy_full.tex
+PASS \input file exists: tables_claim4/tab_c4_stability_full.tex
+PASS \input file exists: tables_claim4/tab_c4_association.tex
+PASS \input file exists: tables_claim4/tab_c4_noise.tex
+PASS \input file exists: tables_claim4/tab_c4_target.tex
+PASS \input file exists: tables_claim4/tab_c4_atari_windows.tex
+PASS no duplicate labels 
+PASS all references defined 
+PASS all citation keys in main.bib 
+PASS figure exists: fig_e1_3_figure1_repro.pdf
+PASS figure exists: claim_b_summary.pdf
+PASS figure exists: bias_over_training.pdf
+PASS figure exists: figures_claim4/claim4_association.pdf
+PASS figure exists: figures_claim4/claim4_atari.pdf
+PASS figure exists: fig_e1_5_theorem4_slices.pdf
+PASS figure exists: fig_e1_7_non_iid.pdf
+PASS figure exists: fig_e1_6_figure2_repro.pdf
+PASS figure exists: fig_e1_2_deterministic_bounds.pdf
+PASS figure exists: fig_e1_5_heatmap.pdf
+PASS figure exists: figures_claim4/claim4_minatar_effects.pdf
+PASS figure exists: figures_claim4/claim4_minatar_curves.pdf
+PASS figure exists: figures_claim4/claim4_extensions.pdf
+PASS environment 'tabular' balanced (16 begin / 16 end)
+PASS environment 'lemma' balanced (1 begin / 1 end)
+PASS environment 'minipage' balanced (2 begin / 2 end)
+PASS environment 'abstract' balanced (1 begin / 1 end)
+PASS environment 'itemize' balanced (7 begin / 7 end)
+PASS environment 'proposition' balanced (1 begin / 1 end)
+PASS environment 'equation' balanced (16 begin / 16 end)
+PASS environment 'align' balanced (1 begin / 1 end)
+PASS environment 'tcolorbox' balanced (1 begin / 1 end)
+PASS environment 'enumerate' balanced (2 begin / 2 end)
+PASS environment 'document' balanced (1 begin / 1 end)
+PASS environment 'figure' balanced (13 begin / 13 end)
+PASS environment 'table' balanced (15 begin / 15 end)
+PASS environment 'center' balanced (15 begin / 15 end)
+PASS environment 'proof' balanced (7 begin / 7 end)
+PASS braces balanced (2661 / 2661)
+PASS even number of unescaped $ (2644)
+INFO 58 labels, 37 referenced, 5 citation keys used: ['bellemare2013arcade', 'holm1979simple', 'mnih2015human', 'vanHasselt2016', 'youngtian2019minatar']
+INFO main-text words (approx., without floats): 6201; top floats in main text: 15
+PASS report_original/ unchanged since first verification run

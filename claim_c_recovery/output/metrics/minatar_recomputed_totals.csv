@@ -1,0 +1,15 @@
+,value
+final_double_higher_pairs,13
+maxdd_double_lower_pairs,15
+reldd_double_lower_pairs,9
+downvol_double_lower_pairs,23
+sens_maxdd_incl_endpoint_double_lower_pairs,12
+sens_downvol_incl_endpoint_double_lower_pairs,22
+greedy_bias_double_lower_pairs,24
+games_double_lower_final_mean,5
+games_double_lower_maxdd_mean,4
+games_double_lower_downvol_mean,5
+min_holm_p_final,1.0
+min_holm_p_maxdd,0.26830404390475227
+min_holm_p_downvol,0.12164309087969519
+crosscheck_all_match,True

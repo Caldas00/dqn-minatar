@@ -1,0 +1,45 @@
+item,expected,recovered,ok
+dqn/final/paper/mean_score,1671.0,1671.0,True
+dqn/final/paper/bias_life,11.2593,11.259297274487738,True
+dqn/final/paper/bias_game,10.4073,10.407283991015849,True
+dqn/final/greedy/mean_score,1882.0,1882.0,True
+double/final/paper/mean_score,6191.5,6191.5,True
+double/final/paper/bias_life,2.0762,2.0761509786911843,True
+double/final/paper/bias_game,1.395,1.3949683397101618,True
+double/final/greedy/mean_score,7408.5,7408.5,True
+dqn/final/paper: maxQ-return_life-bias_life,0.0,-1.297849520298655e-06,True
+dqn/final/paper: maxQ-return_game-bias_game,0.0,-1.297849522075012e-06,True
+dqn/final/greedy: maxQ-return_life-bias_life,0.0,5.344958626807284e-07,True
+dqn/final/greedy: maxQ-return_game-bias_game,0.0,5.344958609043715e-07,True
+dqn/final_best/paper: maxQ-return_life-bias_life,0.0,9.943711676285716e-07,True
+dqn/final_best/paper: maxQ-return_game-bias_game,0.0,9.943711694049284e-07,True
+dqn/final_best/greedy: maxQ-return_life-bias_life,0.0,2.9099904832463608e-06,True
+dqn/final_best/greedy: maxQ-return_game-bias_game,0.0,2.909990479693647e-06,True
+double/final/paper: maxQ-return_life-bias_life,0.0,3.4954864336356195e-07,True
+double/final/paper: maxQ-return_game-bias_game,0.0,3.4954864336356195e-07,True
+double/final/greedy: maxQ-return_life-bias_life,0.0,-4.68689792310073e-07,True
+double/final/greedy: maxQ-return_game-bias_game,0.0,-4.68689792310073e-07,True
+periodic dqn@22000000: identity_life,0.0,-1.2081866289648246e-06,True
+periodic dqn@22000000: identity_game,0.0,-1.2081866263002894e-06,True
+periodic dqn@23000000: identity_life,0.0,-2.528844952109921e-06,True
+periodic dqn@23000000: identity_game,0.0,-2.528844952109921e-06,True
+periodic dqn@24000000: identity_life,0.0,-2.263079347919472e-06,True
+periodic dqn@24000000: identity_game,0.0,-2.26307934347858e-06,True
+periodic dqn@25000000: identity_life,0.0,8.040263178799023e-06,True
+periodic dqn@25000000: identity_game,0.0,8.04026318057538e-06,True
+periodic double@18000000: identity_life,0.0,4.7664833058291833e-07,True
+periodic double@18000000: identity_game,0.0,4.766483292506507e-07,True
+periodic double@19000000: identity_life,0.0,2.30636603149037e-08,True
+periodic double@19000000: identity_game,0.0,2.306365631810081e-08,True
+periodic double@20000000: identity_life,0.0,5.970997798421251e-07,True
+periodic double@20000000: identity_game,0.0,5.970997811743928e-07,True
+periodic double@21000000: identity_life,0.0,-1.1456584925184643e-07,True
+periodic double@21000000: identity_game,0.0,-1.1456584747548959e-07,True
+periodic double@22000000: identity_life,0.0,-6.299591048808395e-07,True
+periodic double@22000000: identity_game,0.0,-6.29959109099687e-07,True
+periodic double@23000000: identity_life,0.0,6.28372669897459e-07,True
+periodic double@23000000: identity_game,0.0,6.28372669897459e-07,True
+periodic double@24000000: identity_life,0.0,-3.963322625644139e-07,True
+periodic double@24000000: identity_game,0.0,-3.9633226567303836e-07,True
+periodic double@25000000: identity_life,0.0,-9.902811046735849e-07,True
+periodic double@25000000: identity_game,0.0,-9.902811075601647e-07,True

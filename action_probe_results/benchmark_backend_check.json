@@ -1,0 +1,5 @@
+{
+  "benchmark_states": 16,
+  "identical_source_and_branch_trajectories": 14,
+  "largest_snapshot_q_difference": 1.9073486328125e-06
+}

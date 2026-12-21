@@ -1,0 +1,17 @@
+\begin{tabular}{lccc}
+\toprule
+\textbf{Quantity (Asterix, seed 0, 25M decisions)} & \textbf{DQN} & \textbf{Double DQN} & \textbf{Double vs.\ DQN} \\
+\midrule
+Final network, $\epsilon{=}0.05$, score (SD) & 1671.0 (1056) & 6191.5 (1881) & $+$271\% \\
+Final network, greedy, score (SD) & 1882.0 (1066) & 7408.5 (1772) & $+$294\% \\
+Best periodic checkpoint, $\epsilon{=}0.05$ & 5219.0 (17M) & 6191.5 (25M) & $+$19\% \\
+Best periodic checkpoint, greedy & 4989.5 (17M) & 7408.5 (25M) & $+$48\% \\
+Final mean $\max_a Q$, $\epsilon{=}0.05$ & 14.25 & 7.17 & \\
+Final life-based bias $\bar b^{\mathrm{life}}$ (MAE) & 11.26 (11.26) & 2.08 (2.22) & $-$82\% \\
+Final game-based bias $\bar b^{\mathrm{game}}$ & 10.41 & 1.39 & $-$87\% \\
+Periodic mean score, shared 18--25M window (8 points) & 4190 & 4714 & $+$13\% \\
+Max.\ drawdown within 18--25M (relative) & 3606 (68\%) & 1540 (28\%) & \\
+\midrule
+\citet{vanHasselt2016}, Table~3: no-op score, 50M decisions, best policy & 6011.67$^{\ast}$ & 15150.00 & $+$152\% \\
+\bottomrule
+\end{tabular}

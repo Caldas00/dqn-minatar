@@ -1,0 +1,16 @@
+% ---------------------------------------------------------------------
+% Claim 4 contributions to Discussion subsections and Conclusion.
+% Author: Matei Ciobanu. Each macro is used once in main.tex.
+% ---------------------------------------------------------------------
+
+% For "\subsection{What was easy}"
+\newcommand{\ClaimFourEasy}{%
+For Claim~4, Double DQN changes only the bootstrap target, so a single implementation shared by both algorithms isolates the comparison. The paper's appendix reports the main Atari hyperparameters and the no-op evaluation protocol.}
+
+% For "\subsection{What was difficult}"
+\newcommand{\ClaimFourDifficult}{%
+For Claim~4, compute was the main obstacle: one Atari run of 50M decisions takes about a GPU-week, so we could afford one game, one seed per algorithm and half the horizon. Some details are unspecified or inconsistent between the paper and the released DQN code, such as the replay warm-up, the RMSProp stabilizer, and whether target periods count steps, frames or updates. We documented every choice (Table~\ref{tab:hyperparameters}). The storage holding the Atari logs became inaccessible after training, so only values printed to the terminal could be recovered (Appendix~\ref{sec:c4-atari-data}).}
+
+% For "\section{Conclusion}"
+\newcommand{\ClaimFourConclusion}{%
+For Claim~4, on five MinAtar games with six matched seeds, Double DQN's less biased value estimates did not yield higher final, best-checkpoint, greedy or integrated scores. They also did not yield more stable performance once the lower score level is taken into account. The bias--score correlation during training is explained by mathematical coupling and evaluation noise, and changing the reward noise or the target period altered the bias but not the scores. In one matched full-Atari Asterix run, by contrast, DQN's values rose while its score collapsed, and Double DQN finished with a 3.7 times higher score and an 82\% lower bias, as in the original paper. These results are consistent with the hypothesis, untested here, that reducing overestimation helps only when the errors change action rankings. The main limitations are the single Atari seed and game, the half horizon, the partially recovered Atari logs and the low power of six seeds. Next, we would run several matched Atari seeds and games to 50M decisions and log per-action values and action gaps to test Equation~\ref{eq:c4_offset} directly.}

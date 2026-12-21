@@ -1,0 +1,20 @@
+{
+  "elapsed_seconds": 17.631351999996696,
+  "workers": 2,
+  "jobs": [
+    {
+      "states": 8,
+      "caps": 1,
+      "trajectories": 448,
+      "worker_peak_bytes": 1057775616
+    },
+    {
+      "states": 8,
+      "caps": 2,
+      "trajectories": 448,
+      "worker_peak_bytes": 1069887488
+    }
+  ],
+  "states_per_hour": 3266.9077221083667,
+  "resumed": false
+}

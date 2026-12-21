@@ -1,0 +1,10 @@
+{
+  "identical_first_actions_all_16": true,
+  "identical_source_episodes_all_16": true,
+  "cross_backend_branch_mismatches": 3,
+  "benchmark_branches": 896,
+  "exact_gpu_repeat": [
+    "s0_double_001.json.gz",
+    "s0_dqn_000.json.gz"
+  ]
+}

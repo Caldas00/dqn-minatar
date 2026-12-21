@@ -1,0 +1,41 @@
+game,item,recomputed,published,match
+asterix,P1 final relative %,-19.905484748675352,-19.90548474867536,True
+asterix,P1 Double higher pairs,2.0,2.0,True
+asterix,max_drawdown Double favoured pairs,3.0,3.0,True
+asterix,max_drawdown DQN mean,27.599999999999998,27.6,True
+asterix,relative_drawdown Double favoured pairs,1.0,1.0,True
+asterix,relative_drawdown DQN mean,0.9488761531047777,0.9488761531047776,True
+asterix,downside_volatility Double favoured pairs,5.0,5.0,True
+asterix,downside_volatility DQN mean,2.1426870748299316,2.142687074829932,True
+breakout,P1 final relative %,-25.01572468325996,-25.015724683259947,True
+breakout,P1 Double higher pairs,2.0,2.0,True
+breakout,max_drawdown Double favoured pairs,5.0,5.0,True
+breakout,max_drawdown DQN mean,22.083333333333332,22.08333333333333,True
+breakout,relative_drawdown Double favoured pairs,2.0,2.0,True
+breakout,relative_drawdown DQN mean,0.7912991964433181,0.7912991964433181,True
+breakout,downside_volatility Double favoured pairs,4.0,4.0,True
+breakout,downside_volatility DQN mean,2.2268707482993197,2.22687074829932,True
+freeway,P1 final relative %,-1.1679492983250268,-1.1679492983250332,True
+freeway,P1 Double higher pairs,5.0,5.0,True
+freeway,max_drawdown Double favoured pairs,2.0,2.0,True
+freeway,max_drawdown DQN mean,26.183333333333326,26.183333333333326,True
+freeway,relative_drawdown Double favoured pairs,1.0,1.0,True
+freeway,relative_drawdown DQN mean,0.9588612368024133,0.9588612368024132,True
+freeway,downside_volatility Double favoured pairs,5.0,5.0,True
+freeway,downside_volatility DQN mean,1.198299319727891,1.198299319727891,True
+seaquest,P1 final relative %,-15.025867886331273,-15.025867886331255,True
+seaquest,P1 Double higher pairs,2.0,2.0,True
+seaquest,max_drawdown Double favoured pairs,4.0,4.0,True
+seaquest,max_drawdown DQN mean,22.099999999999998,22.1,True
+seaquest,relative_drawdown Double favoured pairs,2.0,2.0,True
+seaquest,relative_drawdown DQN mean,1.0,1.0,True
+seaquest,downside_volatility Double favoured pairs,4.0,4.0,True
+seaquest,downside_volatility DQN mean,0.7646258503401361,0.7646258503401361,True
+space_invaders,P1 final relative %,-15.719620644259969,-15.719620644259958,True
+space_invaders,P1 Double higher pairs,2.0,2.0,True
+space_invaders,max_drawdown Double favoured pairs,1.0,1.0,True
+space_invaders,max_drawdown DQN mean,88.7,88.7,True
+space_invaders,relative_drawdown Double favoured pairs,3.0,3.0,True
+space_invaders,relative_drawdown DQN mean,0.8314772262792803,0.8314772262792803,True
+space_invaders,downside_volatility Double favoured pairs,5.0,5.0,True
+space_invaders,downside_volatility DQN mean,9.740646258503402,9.740646258503402,True

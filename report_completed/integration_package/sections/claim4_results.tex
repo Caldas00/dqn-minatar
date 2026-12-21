@@ -1,0 +1,56 @@
+% Claim 4 results. Inserted after the Claim 3 material and before
+% "\subsection{Results beyond the original paper}".
+% All numbers are produced by claim_c_materials/scripts/*.py.
+% Author: Matei Ciobanu.
+\paragraph{Claim 4 (Policy quality, stability and the harm of overestimation).}
+
+\begin{table}[t]
+\caption{Sub-claim 4.1, primary endpoint: score of the final network on 100 held-out episodes ($\epsilon=0.05$), $n=6$ matched seeds per game. $\bar d$: mean Double$-$DQN difference with a 95\% $t$-interval. Rel.: $\bar d$ relative to the DQN mean. $d_z$: paired effect size. W: pairs with a higher Double DQN score. Holm $p$: one-sided paired $t$-test of $H_1$ ``Double DQN higher''. The bottom rows pool the 30 pairs for each 4.1/4.2 metric; for stability metrics, ``favouring Double DQN'' means lower.}
+\label{tab:c4_primary}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{tables_claim4/tab_c4_primary.tex}
+\end{center}
+\end{table}
+
+\subparagraph{Sub-claim 4.1 (policy quality).}
+Double DQN's mean final score is lower than DQN's on all five MinAtar games, by between 1\% (Freeway) and 25\% (Breakout). Only 13/30 pairs favour Double DQN, and all five 95\% intervals include zero (Table~\ref{tab:c4_primary}). The secondary endpoints agree (Appendix Figure~\ref{fig:c4_effects}). Greedy evaluation favours Double DQN in 10/30 pairs and the AUC in 11/30; the AUC is lower in all six Breakout pairs ($\bar d=-1.62$ [$-2.79$, $-0.45$]). Only the re-evaluated best checkpoints give Double DQN higher means, on Seaquest ($+4\%$) and Space Invaders ($+2\%$). The intervals are wide (on Space Invaders, 81 points, or 130\% of the DQN mean), so the data neither show a disadvantage of Double DQN nor exclude moderate benefits. \textbf{Verdict (MinAtar): not supported.}
+
+\subparagraph{Sub-claim 4.2 (stability).}
+The maximum drawdown favours Double DQN in 15/30 pairs and the relative drawdown in 9/30; on Space Invaders, Double DQN's drawdown is larger ($+9.70$ [$0.16$, $19.24$]). Downside volatility is lower in 23/30 pairs ($p=0.003$) and the late-training SD in 20/30 ($p=0.049$). Both measures scale with the score level, however, and Double DQN scores lower. Normalized by the mean score, DV favours Double DQN in only 18/30 pairs ($p=0.18$), and under causal smoothing the drawdown favours it in 14/30. No per-game test survives the Holm correction. \textbf{Verdict (MinAtar): not supported}; the apparent reduction in short-term deterioration mostly reflects lower scores.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures_claim4/claim4_association.pdf}
+\caption{Sub-claim 4.3 on MinAtar: within-run Spearman correlations between first differences of periodic evaluations (99 per run). One marker per baseline run (60 runs); bars show means. $b$: bias, $G$: realized return, $\bar Q$: mean $\max_a Q$, $s$: score. The dashed line marks $-0.5$, the lag-one autocorrelation of differenced white noise.}
+\label{fig:c4_association}
+\end{figure}
+
+\subparagraph{Sub-claim 4.3 (overestimation and performance).}
+Contemporaneous changes in bias and score are negatively correlated in all 60 runs (mean $\rho=-0.85$; Figure~\ref{fig:c4_association}). This apparent support has a mechanical origin. Since $b_k=\bar Q_k-\bar G_k$ and the return $\bar G_k$ and score $s_k$ come from the same ten episodes,
+\begin{equation}
+\mathrm{Cov}(\Delta b_k,\Delta s_k)=\mathrm{Cov}(\Delta\bar Q_k,\Delta s_k)-\mathrm{Cov}(\Delta\bar G_k,\Delta s_k).
+\label{eq:c4_coupling}
+\end{equation}
+The coupling term dominates: $\Delta\bar G_k$ and $\Delta s_k$ correlate at $+0.84$ (60/60 runs positive), whereas $\Delta\bar Q_k$ and $\Delta s_k$ average $-0.05$ (30/60 negative). Evaluation noise also makes successive differences anti-correlated, with an expected correlation of $-\frac12$ for white noise (Appendix~\ref{appx:c4-derivations}). The observed value is $-0.42$ (60/60 runs negative), and through Equation~\ref{eq:c4_coupling} this turns the lag-one bias--score correlation positive ($+0.37$, 60/60). For non-overlapping intervals, both artefacts disappear: $\Delta b_k$ against $\Delta s_{k+2}$ averages $+0.02$ (31/60 negative), and $\Delta\bar Q_k$ against $\Delta s_{k+2}$ also averages $+0.02$ (20/60). Across algorithms, 24/30 pairs have a lower greedy bias for Double DQN, but only 12 of these 24 also have a higher final score. \textbf{Verdict (MinAtar): not supported.} The runs give no evidence that changes in overestimation predict later performance, which does not rule out a causal effect in other regimes.
+
+\begin{table}[t]
+\caption{Full Atari Asterix, one matched training seed per algorithm, 25M decisions. Final rows use 100 held-out episodes (episode SD in parentheses); Double DQN's best checkpoint was its last network. Bias in clipped-reward units (MAE in parentheses). The 18--25M window is the only interval with periodic data for both algorithms. These are descriptive results for single networks, not estimates across training seeds. $^{\ast}$DQN value taken by \citet{vanHasselt2016} from \citet{mnih2015human}.}
+\label{tab:c4_atari}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{tables_claim4/tab_c4_atari.tex}
+\end{center}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures_claim4/claim4_atari.pdf}
+\caption{Full Atari Asterix (seed 0, one run per algorithm). (a)~Periodic scores (100 episodes, $\epsilon=0.05$); open markers at the right show the independent final evaluations with $\pm1$ SE over 100 episodes (evaluation noise only). Double DQN data before 18M decisions were not recovered and are not plotted. (b)~Mean $\max_a Q$ (filled) and realized life return $G^{\mathrm{life}}$ (open); DQN returns were recovered for 22--25M only. (c)~Final-network bias against life- and game-based returns.}
+\label{fig:c4_atari}
+\end{figure}
+
+\subparagraph{Full Atari Asterix (descriptive).}
+Atari shows a different picture (Table~\ref{tab:c4_atari}, Figure~\ref{fig:c4_atari}). The final Double DQN network scores $6{,}191.5$ against DQN's $1{,}671.0$ ($+271\%$), and greedily $7{,}408.5$ against $1{,}882.0$. The episode-level 95\% interval of the difference, $[4{,}094, 4{,}947]$, reflects only evaluation noise for two fixed networks. Most of the gap comes from a late collapse of DQN: its best checkpoint (17M) re-evaluates to $5{,}219$, and its last network scores 68\% lower. Compared best checkpoint against best checkpoint, Double DQN leads by only $+19\%$. Between 21M and 25M, DQN's periodic score falls from $5{,}277.5$ to $1{,}671.5$, while its mean $\max_a Q$ rises to $14.5$ and its life return falls from $4.88$ to $2.82$. Its bias therefore grows to a final $11.26$, against $2.08$ for Double DQN ($-82\%$; game-based: $10.41$ against $1.39$). Double DQN's values stay between $7.15$ and $7.62$, and its largest drawdown in the shared window is 28\% (DQN: 68\%). Unlike the MinAtar bias, $\bar Q$ contains no realized return, so the anti-correlation between DQN values and scores over 18--25M (Spearman $-0.93$, 8 points) is not produced by the coupling in Equation~\ref{eq:c4_coupling}, although shared trends could still produce it. The run mirrors the Asterix panels of Figure~3 of \citet{vanHasselt2016}. \textbf{Verdict (Atari): consistent with 4.1--4.3 for one game and one seed}; it cannot establish generality or statistical significance.

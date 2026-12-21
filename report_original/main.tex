@@ -1,0 +1,858 @@
+% =====================================================================
+% REPRODUCIBILITY PROJECT REPORT -- TEMPLATE (TMLR style)
+% ---------------------------------------------------------------------
+% * Main content: 8 to 12 pages, from the title to the end of the
+%   Conclusion. The Member Contributions and AI Use Disclosure
+%   statements, the references and the appendix do NOT count towards
+%   this limit.
+% * Do not modify the style files (tmlr.sty, tmlr.bst, fancyhdr.sty),
+%   the font size or the margins.
+% * The blue boxes contain guidance on what to write in each section.
+%   Set \showguidancefalse below to hide them all, and delete them
+%   (together with the placeholder text) before you submit.
+% =====================================================================
+
+\documentclass[10pt]{article} % For LaTeX2e
+% The [preprint] option shows the authors and removes mentions of TMLR.
+% Do not use the default (anonymous) or [accepted] options for this report.
+\usepackage[preprint]{tmlr}
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{graphicx}   % \includegraphics for figures
+\usepackage{booktabs}   % \toprule, \midrule, \bottomrule for tables
+\usepackage{xcolor}
+\usepackage{environ}
+\usepackage[most]{tcolorbox}
+\usepackage{capt-of}
+\usepackage{amsthm}
+\usepackage{amsmath,amssymb}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+
+% ---------------------------------------------------------------------
+% Guidance boxes. Switch to \showguidancefalse to hide all of them.
+% ---------------------------------------------------------------------
+\newif\ifshowguidance
+%\showguidancetrue
+\showguidancefalse
+
+\definecolor{guidecolor}{RGB}{30,30,190}
+\NewEnviron{guidance}{%
+  \ifshowguidance
+    \begin{tcolorbox}[enhanced, breakable, colback=guidecolor!5,
+      colframe=guidecolor!60, boxrule=0.5pt, arc=2pt,
+      left=6pt, right=6pt, top=4pt, bottom=4pt,
+      fontupper=\small\color{guidecolor!80!black}]
+      \textbf{Guidance.} \BODY
+    \end{tcolorbox}
+  \fi}
+
+% Placeholder text to be replaced by the group.
+\newcommand{\todo}[1]{{\color{red}[#1]}}
+
+% ---------------------------------------------------------------------
+
+\title{[Re] Deep Reinforcement Learning with Double Q-learning}
+
+% Replace with the names, e-mail addresses and affiliations of all group
+% members. Use one \AND between two consecutive members.
+
+\author{\name Bruna Cavalcanti Lauro \email bruna.cavalcantilauro@uzh.ch \\
+      \addr 26-722-991
+      \AND
+      \name Francisco Lança Caldas \email francisco.dasilvapireslancacaldas@uzh.ch \\
+      \addr 26-740-431
+      \AND
+      \name Jagoda Jakuczun \email jagoda.jakuczun@uzh.ch \\
+      \addr 26-743-757
+      \AND
+      \name Group member 4 \email member4@uzh.ch \\
+      \addr Student ID}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\todo{One paragraph of about 150 to 250 words. State the paper you reproduce,
+the claims you test, what you did, and whether your results support these claims.}
+\end{abstract}
+
+\begin{guidance}
+The title starts with ``[Re]'' followed by the title of the original paper. The
+abstract should let a reader know, in one paragraph, (i) which paper you study,
+(ii) which of its claims you test, (iii) how you test them (authors' code or your
+own implementation, which environments), and (iv) your main conclusion: are the
+claims supported, partially supported, or not supported by your experiments?
+\end{guidance}
+
+
+\section{Introduction}
+\label{sec:intro}
+
+\begin{guidance}
+Indicative length: about 1 page. Answer the following questions, in this order.
+\begin{itemize}
+  \item \emph{Context.} What problem does the original paper address
+  \citep{original}, and why does it matter? Introduce the reinforcement learning
+  setting in words (e.g., online or offline RL, model-free or model-based,
+  single- or multi-agent).
+  \item \emph{Original contribution.} What do the authors propose, and what do
+  they claim it achieves? Keep this short: the precise claims come in
+  Section~\ref{sec:scope}.
+  \item \emph{Your work.} What does your report do? Summarize your approach and
+  your main findings in a few sentences.
+  \item \emph{Roadmap (optional).} One or two sentences describing the
+  organization of the report.
+\end{itemize}
+Cite the original paper with \texttt{\textbackslash citet} when the authors are
+part of the sentence, as in ``\citet{original} propose \dots'', and with
+\texttt{\textbackslash citep} otherwise. Add all references to \texttt{main.bib}.
+\end{guidance}
+
+\todo{Your introduction.}
+
+
+\section{Scope of reproducibility}
+\label{sec:scope}
+
+
+\begin{guidance}
+Indicative length: about half a page. This section is the backbone of the
+report: every experiment in Section~\ref{sec:results} should test one of the
+claims listed here.
+\begin{itemize}
+  \item State the central claims of the original paper that you investigate.
+  A good claim is \emph{precise} and \emph{testable}: ``Algorithm A reaches a
+  higher average return than PPO on HalfCheetah after 1M environment steps''
+  is testable, whereas ``Algorithm A is better'' is not.
+  \item Use the paper's own numbers, figures or tables to make each claim
+  concrete, and give the reference (e.g., ``Table~2 of the original paper'').
+  \item If you only test part of the paper (e.g., a subset of environments
+  because of compute limits), say so and explain why.
+\end{itemize}
+\end{guidance}
+
+In Q-learning, the agent uses the same noisy action-value estimates both to \emph{choose} the best action and to \emph{evaluate} how good it is. Because the $\max$ operator picks whichever action happens to have the largest positive error, \citet{vanHasselt2016} argue that Q-learning systematically overestimates values, and that Double Q-learning fixes this by using two separate estimates, one to select the action and another to evaluate it. We split our reproduction into the paper's theoretical and synthetic foundations (Claims~1--2) and its Deep RL experiments (\todo{Claim~3 / Claims~3--4; state any subset of environments tested due to compute limits}). Specifically, we test the following claims:
+\begin{itemize}
+  \item \textbf{Claim 1 (Tabular and Random-Error Overestimation):} When all $m \ge 2$ actions have the same true value $Q_*(s,a) = V_*(s)$, Q-learning always overestimates by at least $\sqrt{C/(m-1)}$ under fixed zero-sum errors with mean-square size $C > 0$ (Theorem~1), overestimates by $(m-1)/(m+1)$ on average under independent $\mathrm{Uniform}[-1,1]$ errors (Theorem~2), and grows more biased as $m$ increases under independent $\mathcal{N}(0,1)$ errors (Figure~1). In contrast, independent Double Q-learning has a zero lower bound on error and zero average bias.
+  \item \textbf{Claim 2 (Function Approximation Overestimation):} Even without random noise, fitting imperfect polynomials to 10 actions over states $s \in [-6,6]$ (Figure~2 of the original paper) causes Q-learning to overestimate on average by $+0.61$ on $\sin(s)$ ($d=6$), $+0.47$ on $2e^{-s^2}$ ($d=6$), and $+3.35$ on $2e^{-s^2}$ ($d=9$), whereas Double Q-learning brings the average bias down to near zero ($-0.02$, $+0.02$, and $-0.02$).
+  \item \textbf{Claim 3 (DQN's Overestimation Reduction by Double DQN):} DQN's value estimates consistently overestimate the actual discounted return obtained by the learned policy and Double DQN's estimates are lower and much closer to it. Overestimation means that the estimated value, the mean of $\max_a Q(s,a)$ over the visited states, is higher than the discounted return actually obtained by the learned (greedy) policy from those same states. We split Claim 3 into four sub-claims:
+\begin{itemize}
+    \item \textbf{3.1:} DQN overestimates on \textbf{every} game.
+    \item \textbf{3.2:} Double DQN's estimates are more accurate than DQN's.
+    \item \textbf{3.3:} Double DQN removes \textbf{a lot} of DQN's overestimation.
+    \item \textbf{3.4:} Double DQN's estimates stay more stable throughout training.
+\end{itemize}
+We test whether these hold outside Atari, in MinAtar, on five games: Asterix, Breakout, Freeway, Seaquest, and Space Invaders.
+  \item \textbf{Claim 4:} \todo{precise and testable statement}.
+\end{itemize}
+\section{Methodology}
+\label{sec:method}
+
+
+\begin{guidance}
+Indicative length: 2 to 3 pages. Another student should be able to repeat
+your experiments from this section alone and obtain your results. Start with one paragraph describing your overall approach: did you use the authors' code, extend it, or
+re-implement the method from the paper? What was available (code, checkpoints,
+hyperparameters), and what was missing? The machine learning reproducibility
+checklist of \citet{pineau2021improving} is a useful list of what to report.
+\end{guidance}
+
+No official code was released for the theoretical and synthetic benchmarks of \citet{vanHasselt2016}. We therefore re-implemented all synthetic experiments (Claims~1--2) and assumption stress tests from scratch in Python using \texttt{numpy}, \texttt{scipy}, and \texttt{matplotlib}. While the mathematical statements and the Double Q-learning sample-pairing rule for Figure~2 (Footnote~2 of the original paper) are fully specified, several numerical details were not reported: the Monte Carlo sample sizes for Figure~1, the evaluation grid resolution and polynomial basis for Figure~2, and the random seeds. \todo{Deep RL implementation: authors' code vs.\ re-implementation, available checkpoints/hyperparameters, and what was missing.}
+
+\subsection{Algorithm and model descriptions}
+
+\begin{guidance}
+Describe the method in your own words, with enough detail to make the report
+self-contained: the RL problem (states, actions, rewards, discount, horizon),
+the learning objective, the main update rules, and the architecture of the
+networks (policy, value function, model). Introduce your notation before using
+it. Pseudo-code is welcome if it clarifies the method. Also describe the
+baselines you compare with.
+\end{guidance}
+
+We consider a discounted Markov Decision Process (MDP) with state space $\mathcal{S}$, finite action space $\mathcal{A}$ of size $m = |\mathcal{A}| \ge 2$, reward $R_{t+1}$, and discount factor $\gamma \in [0,1)$. Let $Q_*(s,a)$ denote the optimal action-value function, $V_*(s) = \max_a Q_*(s,a)$ the optimal state value, and $a^* \in \arg\max_a Q_*(s,a)$ a true optimal action. Given a value estimator $Q_t$ with greedy action $\hat{a} = \arg\max_a Q_t(s,a)$ and estimation errors $\epsilon_a = Q_t(s,a) - Q_*(s,a)$, standard Q-learning and DQN construct bootstrap targets using the same estimator to select and evaluate the greedy action:
+\begin{equation}
+    Y_t^{\mathrm{Q}} = R_{t+1} + \gamma \max_{a \in \mathcal{A}} Q(S_{t+1}, a; \theta_t^-),
+    \label{eq:dqn_target}
+\end{equation}
+where $\theta_t^-$ denotes the target network parameters in DQN. Double Q-learning decouples selection from evaluation via a second estimator $Q_t'$ (with errors $\epsilon_a' = Q_t'(s,a) - Q_*(s,a)$). Double DQN instantiates this without an extra network by selecting with the online parameters $\theta_t$ and evaluating with the periodic target copy $\theta_t^-$:
+\begin{equation}
+    Y_t^{\mathrm{DoubleDQN}} = R_{t+1} + \gamma Q\!\left(S_{t+1}, \arg\max_{a \in \mathcal{A}} Q(S_{t+1}, a; \theta_t); \theta_t^-\right).
+    \label{eq:ddqn_target}
+\end{equation}
+\todo{describe the DQN/Double DQN neural network architecture, TD loss function, replay buffer, target-network update rule, exploration schedule, and any baselines.}
+
+\subsection{Environments and datasets}
+
+\begin{guidance}
+For each environment, give its name and \emph{exact version} (e.g.,
+Gymnasium~0.29, \texttt{HalfCheetah-v4}), the observation and action spaces,
+the reward, the episode length, and any wrapper or preprocessing (frame
+stacking, observation normalization, reward scaling, action repeat). For
+offline RL, also describe the datasets. Non reported differences here are a frequent
+source of non-reproducibility, so please be precise.
+\end{guidance}
+
+\paragraph{Synthetic benchmarks (Claims~1--2 and assumption tests).}
+To test Claim~1, we use a simple single-state setting with $m$ actions that all share the same true value (set to $0$ without loss of generality) and add estimation errors directly: fixed zero-sum errors (Theorem~1), random $\mathrm{Uniform}[-1,1]$ errors (Theorem~2), and random $\mathcal{N}(0,1)$ errors (Figure~1). To test Claim~2 (Figure~2 of the original paper), we use a 1D continuous state $s \in [-6,6]$ with $m=10$ actions sharing the true value curve $\sin(s)$ or $2e^{-s^2}$. To mimic an agent learning from incomplete data, each action's polynomial is fitted to 11 of the 13 integer points in $\{-6,\dots,6\}$, leaving out two neighboring interior points $\{-5+i, -4+i\}$ for action $i \in \{0,\dots,9\}$.
+
+For our extensions in Section~\ref{sec:results}, we relax the paper's simplifying assumptions one by one in the single-state setting: (i) making one action genuinely better than the others by an \emph{action gap} $\Delta > 0$ ($Q_*(s,a^*)=0$, suboptimal actions at $-\Delta$), (ii) letting the online and target networks share positively correlated errors ($\rho = \mathrm{corr}(\epsilon_a, \epsilon_a')$), and (iii) replacing i.i.d.\ Gaussian noise with skewed/heavy-tailed distributions or errors that are correlated across actions ($r > 0$).
+
+\paragraph{Deep RL environments.}
+\todo{list exact environment names and versions, observation/action spaces, rewards, episode lengths, and preprocessing wrappers.}
+
+\subsection{Hyperparameters}
+
+\begin{guidance}
+Explain how you chose the hyperparameters: taken from the paper, from the
+authors' code, or tuned by you (then report the search space, the search method
+and the budget). Report the final values in a table, such as
+Table~\ref{tab:hyperparameters}, and put long tables in the appendix. Flag any
+hyperparameter that was not reported in the original paper.
+\end{guidance}
+
+For the synthetic benchmarks, structural parameters were taken directly from \citet{vanHasselt2016}: polynomial degrees $d \in \{6,9\}$, $m=10$ actions, and the Double Q-learning sample shift $(i+5)\bmod 10$ (Footnote~2). Unreported simulation parameters were fixed conservatively to ensure negligible numerical error: $10^6$ samples per $m$ for Theorem~2, $10{,}000$ repetitions for Figure~1, $200{,}000$ repetitions per grid cell for the $(\Delta,\rho)$ stress tests, a $1{,}201$-point uniform evaluation grid on $[-6,6]$ for Figure~2, $100{,}000$ trials per configuration for the non-i.i.d.\ stress tests, and SLSQP tolerance \texttt{ftol=1e-10} (\texttt{maxiter=500}) for Theorem~1. \todo{explain Deep RL hyperparameter selection and fill Table~\ref{tab:hyperparameters}.}
+
+\begin{table}[t]
+\caption{Hyperparameters used in our Deep RL experiments.}
+\label{tab:hyperparameters}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Hyperparameter} & \textbf{Value} & \textbf{Source} \\
+\midrule
+Learning rate            & \todo{value} & \todo{paper / code / tuned} \\
+Discount factor $\gamma$ & \todo{value} & \todo{paper / code / tuned} \\
+Batch size               & \todo{value} & \todo{paper / code / tuned} \\
+Number of environment steps & \todo{value} & \todo{paper / code / tuned} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{Experimental setup and code}
+
+\begin{guidance}
+Describe the evaluation protocol: the number of independent runs (seeds),
+how and how often the policy is evaluated (number of evaluation episodes,
+deterministic or stochastic policy), the metrics you report, and how you
+summarize uncertainty (e.g., mean with 95\% confidence intervals, or
+interquartile mean with bootstrap intervals). RL results are notoriously
+sensitive to random seeds, so use as many seeds as your budget allows and never
+report a single run; see \citet{henderson2018deep} and \citet{agarwal2021deep}
+for good practice. Give the link to your code repository and say what it
+contains (scripts, configuration files, instructions to reproduce each figure).
+\end{guidance}
+
+\paragraph{Theoretical verification and synthetic protocols.}
+All synthetic experiments use fixed \texttt{numpy} random seeds so every number is exactly reproducible:
+\begin{itemize}
+    \item \textbf{Theorem~1 (worst-case deterministic bounds):} We checked the original proof line by line and verified both the lower and upper bounds numerically using constrained optimization (SLSQP; formulation in Appendix~\ref{appx:additional-results}) across $m \in \{2,4,\dots,1024\}$ (seed \texttt{42}; 100 random starts for $m \le 64$, 20 for $m \le 256$, and 5 for $m \le 1024$).
+    \item \textbf{Theorem~2 and Figure~1 (random errors):} Using seed \texttt{123}, we ran $10^6$ Monte Carlo trials per action count $m \in \{2,4,8,10,16,32\}$ for $\mathrm{Uniform}[-1,1]$ errors (reporting mean $\pm$ standard error) and $10{,}000$ trials across $m \in \{2,4,8,10,16,32,64\}$ for $\mathcal{N}(0,1)$ errors (reporting mean and $95\%$ confidence intervals).
+    \item \textbf{Figure~2 (polynomial approximation):} Each action's degree-6 or degree-9 polynomial was fitted using a numerically stable Chebyshev basis (avoiding standard polynomial fitting instability at $d=9$) and evaluated across $1{,}201$ evenly spaced states on $[-6,6]$, reporting both the average (mean) and median error across states.
+    \item \textbf{Action-gap and network-correlation tests:} Using seed \texttt{7}, we ran $200{,}000$ trials for every pair of action gap $\Delta \in \{0, 0.1, 0.5, 1, 2\}$ and online--target correlation $\rho \in \{0, 0.25, 0.5, 0.75, 0.9, 0.99\}$ across $m \in \{2,8,10,64\}$. For $m > 2$, theoretical reference values were computed on a separate $200{,}000$-trial split to keep the check independent.
+    \item \textbf{Non-Gaussian and correlated-action noise tests:} Using seed \texttt{2026} ($100{,}000$ trials per setting), we tested six zero-mean, unit-variance noise shapes (left-skewed $1-\mathrm{Exp}(1)$, $\mathrm{Uniform}[-\sqrt{3},\sqrt{3}]$, $\mathcal{N}(0,1)$, $\mathrm{Laplace}(0,1/\sqrt{2})$, heavy-tailed Student-$t_3/\sqrt{3}$, and right-skewed $\mathrm{Exp}(1)-1$) across $m \in \{2,4,8,16,32,64\}$, as well as Gaussian errors correlated across actions ($r \in [0,1]$) for $m \in \{2,10,64\}$.
+\end{itemize}
+
+\paragraph{DQN and Double DQN on MinAtar: training and evaluation.}
+% \todo{describe Deep RL seeds, evaluation frequency/episodes, metrics, and uncertainty intervals.} 
+\begin{itemize}
+    \item \textbf{Training and evaluation:} For each of the five games, we trained DQN and Double DQN with 6 seeds each ($s \in \{0, \dots, 5\}$; 60 runs, plus 12 runs of the target-update variant of Asterix), for $5$M steps per run. The seed $s$ initialises PyTorch (network weights), NumPy's default PCG64 generator and the MinAtar environment, so DQN and Double DQN with the same seed start from the same initial network. During training, each run was evaluated every $50{,}000$ steps on 10 episodes with $\epsilon = 0.05$ (environment seed $10{,}000 + s$). After training, the final network was evaluated on 100 new episodes with $\epsilon = 0.05$, and again on 100 episodes from the same environment seed with a greedy policy ($\epsilon = 0$; environment seed $20{,}000 + s$ for both). Evaluation episodes were capped at $5{,}000$ steps.
+    % re-running a seed reproduces the results statistically but not bit for bit.
+    \item \textbf{Measuring overestimation:}
+    Following the comparison in Figure 3 from \citet{vanHasselt2016} we measure how network's estimated values relate to the actual obtained values, by computing
+    \begin{equation}
+    \text{bias} = \frac{1}{N} \sum_{t=1}^{N} \Big( \max_a Q(S_t, a; \theta) - G_t \Big),
+    \qquad G_t = \sum_{k=0}^{\infty} \gamma^{k} R_{t+k+1},
+    \end{equation}
+    where $G_t$ is the discounted return ($\gamma = 0.99$, as in the original paper \citep{vanHasselt2016}) obtained from $S_t$ until the end of the episode, so a\textbf{ positive bias means overestimation}. For the episodes cut off by the step cap the last 500 steps are dropped, since the rewards the agent would receive after the cut are missing. For all earlier states the missing return is negligible ($\gamma^{500} \approx 0.007$). Unlike the original paper, which compares the value curve recorded during training with the return of the best policy measured after the training, we compute the estimate and the return on the same states visited by the same network, which gives one bias value per training run. All tests use the absolute bias. Additionally, we report the bias as a percentage of the mean return, to enable comparison of performance across different games. For each of the 72 runs (36 DQN + 36 Double DQN) we derive three measures:
+    \begin{itemize}
+        \item \textbf{M1} (final network, $\epsilon = 0.05$): evaluation of the final network (100 episodes) with the paper's evaluation policy.
+        \item \textbf{M2} (last 1M steps, $\epsilon = 0.05$): the average of the 19 periodic evaluations between 4M and 5M steps, which is less noisy than a single evaluation.
+        \item \textbf{M3} (final network, $\epsilon = 0.00$): evaluation of the final network (100 episodes) with greedy policy.
+    \end{itemize}
+    Since $\max_a Q$ estimates the value of greedy policy, random actions during evaluation lower the observed return and inflate the bias. Therefore, we use M3 as the primary measure to test the size of bias (sub-claims 3.1, 3.3), and M2 when comparing the two approaches (sub-claim 3.2), since it averages 19 evaluations of successive networks and is less noisy than a single view of the final network. The remaining measures are reported as robustness checks.
+    
+    \item \textbf{Statistical analysis:}
+    For each sub-claim (3.1--3.4) we conducted a comprehensive statistical analysis using the measures M1--M3.
+    
+    To verify \textbf{Sub-claim 3.1} we performed a one-sided one-sample $t$-test of $H_0\colon \mu \le 0$ (no overestimation) against $H_1\colon \mu > 0$ (overestimation), where $\mu$ is DQN's expected bias on a given game across different independent training runs. We chose: a one-sided test, because the original paper focuses on one direction (overestimation); a $t$-test, because the variance is unknown and $n$ is small ($n = 6$); and each training run as one observation (6 independent seeds) instead of each state, as the states visited within one run are not independent. Since the original paper \citep{vanHasselt2016} makes a universal claim, that overestimations were observed ``in all 49 tested Atari games'', \textbf{we consider 3.1 supported only if the bias is significantly positive ($\alpha = 0.05$) on all of the tested MinAtar games}. With only 6
+    independent values for each game, normality of the bias means cannot be verified, so we also performed a
+    Wilcoxon signed-rank test, which does not make the normality assumption. Additionally, we report Holm-adjusted
+    $p$-values to account for testing five games.
+
+    To verify \textbf{Sub-claim 3.2} we compared DQN and Double DQN per seed, since they begin with the same initial network for the same seed. For each pair we computed the difference $ d = \text{bias}_{\text{Double}} - \text{bias}_{\text{DQN}}$ ($d < 0$ means Double DQN's bias is lower i.e. estimates are more accurate). We performed a one-sided paired $t$-test, for each game, of $H_0\colon \mu_d \ge 0$ vs.\ $H_1\colon \mu_d < 0$ ($\mathrm{df} = 5$) where $\mu_d$ is the expected difference in bias between Double DQN and DQN on a given game across independent training runs. Similarly as for Sub-claim 3.1 we used the Holm-adjusted $p$-values and performed a one-sided Wilcoxon signed-rank test as a check. Unlike for Sub-claim 3.1, the paper's statements about Double DQN are general (it ``reduces the observed overestimations'' and ``yields more accurate value estimates''), rather than made for every single game. \textbf{We therefore consider 3.2 supported if the Double DQN's bias is lower than DQN's in significantly more than half of the 30 tested pairs (pooled one-sided sign test, $\alpha = 0.05$).}
+    
+    To verify \textbf{Sub-claim 3.3} we estimated the fraction $f$ of DQN's bias that Double DQN removes ($f = 1 - \mu_{\text{Double}} / \mu_{\text{DQN}}$; where $\mu_{\text{Double}}$ and $\mu_{\text{DQN}}$ are the expected biases of the two algorithms on a given game across independent training runs). Since the paper \citep{vanHasselt2016} gives no number on how closer Double DQN’s estimates are to the true value of the final policy (states ``much closer''), we report $f$'s estimate together with a 95\% confidence interval. Since there is no threshold, against which we can test, \textbf{we judge 3.3 qualitatively per game: Double DQN removes ``a lot'' of bias if the lower bound is high, and a ``large'' reduction is ruled out if the upper bound is small, otherwise the results are inconclusive.}
+
+    To verify \textbf{Sub-claim 3.4} we used the evaluations recorded during training (every $50{,}000$ steps). We used only the evaluation points where the mean return exceeds $0.5$ for both algorithms (i.e. the training has actually started). We measured the stability as the standard deviation $\sigma$ of the bias\,\% around a fitted linear trend in the second half of training (after $2.5$M steps), so that a steady rise or fall of the bias was not considered an instability. As for the 3.2 Sub-claim we performed a one-sided paired $t$-test for each game of $H_0\colon \mu_{\sigma} \ge 0$ against $H_1\colon \mu_{\sigma} < 0$ ($\mathrm{df} = 5$), where $\mu_{\sigma} = \sigma_{\text{Double}} - \sigma_{\text{DQN}}$ on a given game across independent training runs (different seeds), with Holm-adjusted $p$-values over the five main games. Since the paper's claim is again general (``learning with Double DQN is much more stable'') \textbf{we consider 3.4 supported if Double DQN's bias fluctuates less than DQN's in significantly more than half of the 30 pairs (pooled one-sided sign test, $\alpha = 0.05$).}
+
+    \item \textbf{Target-update variant:}
+\end{itemize}
+
+Our code (including \texttt{run\_experiments.py} for all theoretical/synthetic figures and tables, \todo{plus Deep RL scripts and configs}) is available at \todo{link to the repository}.
+
+\subsection{Computational requirements}
+
+\begin{guidance}
+Report the hardware (CPU and GPU models), the wall-clock time of one run, and
+the total compute used for the whole project (e.g., in GPU hours). If you had
+to reduce the scale of the experiments (fewer seeds, fewer environment steps,
+fewer environments), say so here and explain the impact on your conclusions.
+\end{guidance}
+
+All Monte Carlo simulations, analytical curves, and Chebyshev polynomial fits execute in under 15 seconds on a single consumer CPU (Intel Core i5-1155G7 CPU (2.50 GHz)). The standalone SLSQP verification of the deterministic bounds up to $m = 1{,}024$ (Appendix~\ref{appx:additional-results}) requires several CPU hours due to $\mathcal{O}(m^3)$ per-iteration cost of dense constraints. \todo{report hardware, per-run wall-clock time, total GPU hours, and any scale reductions for Deep RL runs.}
+
+\section{Results}
+\label{sec:results}
+
+\begin{guidance}
+Indicative length: 3 to 4 pages. Start with a few sentences summarizing
+your main finding. Then present the results claim by claim, in the order of
+Section~\ref{sec:scope}. Report facts here and keep the interpretation for
+Section~\ref{sec:discussion}.
+\end{guidance}
+
+Our theoretical checks and synthetic experiments \emph{support} both Claim~1 and Claim~2: every theorem and synthetic plot in \citet{vanHasselt2016} reproduces cleanly. However, relaxing the paper's simplifying assumptions reveals a more nuanced picture. While Q-learning still overestimates on average under random unbiased noise, independent Double Q-learning actually \emph{underestimates} whenever some actions are genuinely better than others ($\Delta > 0$). Meanwhile, because Double DQN's online and target networks have correlated errors ($\rho > 0$), Double DQN sits in a tug-of-war between underestimation and overestimation. 
+
+In MinAtar, DQN overestimates on all five games (Asterix, Breakout, Freeway, Seaquest, and Space Invaders) and Double DQN reduces this overestimation, but it removes a substantial part of it on only some games (e.g.\ Asterix, but not Breakout) and its estimates are
+not more stable during training, so Claim 3 is only partly supported.
+\todo{optional: add 1--2 sentences summarizing the main empirical Deep RL findings for Claim~4.}
+
+\subsection{Results reproducing the original paper}
+
+\begin{guidance}
+Use one paragraph (or subsubsection) per claim. For each claim, describe the
+experiment, present the result in a figure or table, compare it with the
+number reported in the original paper (see Table~\ref{tab:comparison}), and
+conclude whether your result \emph{supports}, \emph{partially supports}, or
+\emph{does not support} the claim. Every figure and table must be referenced
+and discussed in the text, and figures must have labeled axes, a legend, and a
+caption stating the number of seeds and what the shaded areas or error bars
+represent (see Figure~\ref{fig:learning-curves}).
+\end{guidance}
+
+\paragraph{Claim 1 (Tabular and Random-Error Overestimation).}
+Line-by-line inspection confirms the original proof of Theorem~1 ($\max_a Q_t(s,a) \ge V_*(s) + \sqrt{C/(m-1)}$), aside from a minor typo in the paper's appendix closing line (it writes a contradiction with ``$\sum_{a=1}^m \epsilon_a^2 < mC$'' instead of the premise $\sum_{a=1}^m \epsilon_a^2 = mC$). Constrained numerical optimization (SLSQP) matches this lower bound to within $10^{-11}$ across $m \in \{2,4,\dots,1024\}$ (Appendix~\ref{appx:additional-results}). For Theorem~2, Table~\ref{tab:uniform_check} shows that our $10^6$-trial simulations under $\mathrm{Uniform}[-1,1]$ errors match the exact formula $(m-1)/(m+1)$ closely for Q-learning (within $2.7\,\mathrm{SE}$ across all $m$) while Double Q-learning stays centered at zero (within $2.1\,\mathrm{SE}$). Similarly, Figure~\ref{fig:fig1_repro} reproduces the paper's Figure~1 under $\mathcal{N}(0,1)$ errors ($10{,}000$ trials): Q-learning's overestimation climbs steadily from $+0.572 \pm 0.016$ ($m=2$) to $+2.341 \pm 0.009$ ($m=64$), whereas all seven $95\%$ confidence intervals for Double Q-learning cover $0$. \textbf{Verdict: Claim~1 is supported.}
+
+\begin{figure}[t]
+    \centering
+    \begin{minipage}[c]{0.55\linewidth}
+        \centering
+        \captionof{table}{Verification of Theorem~2 of \citet{vanHasselt2016} ($\mathrm{Uniform}[-1,1]$ errors, $10^6$ trials per $m$, seed \texttt{123}). We report sample means $\pm$ standard error (SE).}
+        \label{tab:uniform_check}
+        \scriptsize
+        \begin{tabular}{rrrr}
+            \toprule
+            $m$ & $\frac{m-1}{m+1}$ & Q-learning ($\pm$ SE) & Double Q ($\pm$ SE) \\
+            \midrule
+            2  & 0.333333 & $0.333229 \pm 0.000471$ & $-0.000125 \pm 0.000577$ \\
+            4  & 0.600000 & $0.600112 \pm 0.000327$ & $-0.001186 \pm 0.000578$ \\
+            8  & 0.777778 & $0.778304 \pm 0.000198$ & $+0.001029 \pm 0.000577$ \\
+            10 & 0.818182 & $0.818290 \pm 0.000166$ & $+0.000503 \pm 0.000577$ \\
+            16 & 0.882353 & $0.882315 \pm 0.000111$ & $+0.000019 \pm 0.000577$ \\
+            32 & 0.939394 & $0.939397 \pm 0.000059$ & $+0.000441 \pm 0.000577$ \\
+            \bottomrule
+        \end{tabular}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[c]{0.43\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig_e1_3_figure1_repro.pdf}
+        \captionof{figure}{Reproduction of Figure~1 of \citet{vanHasselt2016} under i.i.d.\ $\mathcal{N}(0,1)$ errors ($10{,}000$ trials, seed \texttt{123}). Bars show sample means and error bars denote $95\%$ confidence intervals.}
+        \label{fig:fig1_repro}
+    \end{minipage}
+\end{figure}
+
+\paragraph{Claim 2 (Function Approximation Overestimation).}
+Even with zero random noise, Q-learning traces the highest upward overshoot among the 10 fitted polynomial curves at every state $s$, while Double Q-learning evaluates the chosen action using a separate curve (shifted by 5 indices as in Footnote~2 of the paper) whose errors largely cancel out. Using Chebyshev polynomial fits across $1{,}201$ states on $[-6,6]$, we match all six average biases reported in Figure~2 of \citet{vanHasselt2016} to two decimal places (Table~\ref{tab:fig2_comparison}; full $3\times 3$ plot in Appendix~\ref{appx:additional-results}). Notably, for $2e^{-s^2}$ at degree $d=9$, the median Q-learning error ($+1.64$) is less than half the mean ($+3.35$), showing that the large average is heavily driven by sharp polynomial overshoots inside the outer unsampled gaps. \textbf{Verdict: Claim~2 is supported.}
+
+\begin{table}[t]
+\caption{Comparison of spatial-mean estimation biases on the 10-action polynomial benchmark (Figure~2 of \citet{vanHasselt2016}), reproduced via Chebyshev polynomial fits over $1{,}201$ points on $[-6,6]$. Spatial medians are shown in parentheses.}
+\label{tab:fig2_comparison}
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Setting} & \textbf{Orig.\ Q} & \textbf{Ours Q (med.)} & \textbf{Orig.\ DQ} & \textbf{Ours DQ (med.)} & \textbf{Supported?} \\
+\midrule
+$\sin(s)$, $d=6$         & $+0.61$ & $+0.61$ ($+0.45$) & $-0.02$ & $-0.02$ ($-0.02$) & Yes \\
+$2e^{-s^2}$, $d=6$       & $+0.47$ & $+0.47$ ($+0.52$) & $+0.02$ & $+0.02$ ($+0.01$) & Yes \\
+$2e^{-s^2}$, $d=9$       & $+3.35$ & $+3.35$ ($+1.64$) & $-0.02$ & $-0.02$ ($-0.03$) & Yes \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[t]
+\caption{Comparison between the original and the reproduced results (example
+layout). We report the mean return and the 95\% confidence interval over
+\todo{N} seeds.}
+\label{tab:comparison}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Environment} & \textbf{Original} & \textbf{Ours} & \textbf{Claim supported?} \\
+\midrule
+\todo{Env 1} & \todo{value} & \todo{value $\pm$ CI} & \todo{yes / partially / no} \\
+\todo{Env 2} & \todo{value} & \todo{value $\pm$ CI} & \todo{yes / partially / no} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\paragraph{Claim 3 (Double DQN reduces DQN’s overestimation).}
+\subparagraph{Sub-claim 3.1 (DQN overestimates on every game.)}
+
+\begin{table}[t]
+% \caption{DQN's bias on 5 MinAtar games, measured with the $\epsilon = 0.00$ evaluation of the final network (M3), over $n = 6$ seeds per game. Bias is the mean $\max_a Q(s,a)$ over
+% the visited states minus the discounted return actually obtained from those states (units of discounted
+% return); bias\,\% is relative to that return. LB: one-sided 95\% lower confidence
+% bound for the mean bias. $p$: one-sided one-sample $t$-test of $H_0\colon \mu \le 0$ against
+% $H_1\colon \mu > 0$ ($\mathrm{df} = 5$); Holm-adjusted over the five main games. A one-sided Wilcoxon
+% signed-rank test gives $p = 0.0156$ on every game (the smallest value possible with $n = 6$); all $30/30$ DQN runs on the main games have a positive bias.
+% \citet{vanHasselt2016} report overestimation for DQN on all 49 Atari games.
+% $^\dagger$Additional: target network updated every $12{,}000$ instead of $4{,}000$ steps; not part of the
+% Holm correction or the verdict.}
+\caption{Sub-claim 3.1: DQN's bias per game under M3 ($n = 6$ seeds; Section~3.4). Bias in units of
+discounted return, bias\,\% for reading. LB: one-sided 95\% lower confidence bound. $p$: one-sided $t$-test
+of $H_1\colon \mu > 0$, Holm-adjusted over the five games. $^\dagger$Supplementary, not part of the verdict.}
+\label{tab:b1}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Game} & \textbf{Bias} & \textbf{Bias (\%)} & \textbf{LB} & $\boldsymbol{t(5)}$ & $\boldsymbol{p}$ &
+\textbf{Holm} $\boldsymbol{p}$ & \textbf{Supported?} \\
+\midrule
+Asterix        & $+2.36$ & $+60$ & $1.53$ & $5.74$  & $0.0011$             & $0.0023$             & Yes \\
+Breakout       & $+4.05$ & $+61$ & $3.71$ & $24.47$ & $1.1\times10^{-6}$   & $5.3\times10^{-6}$   & Yes \\
+Freeway        & $+0.23$ & $+10$ & $0.16$ & $6.87$  & $0.0005$             & $0.0015$             & Yes \\
+Seaquest       & $+1.36$ & $+28$ & $0.77$ & $4.64$  & $0.0028$             & $0.0028$             & Yes \\
+Space Invaders & $+4.80$ & $+39$ & $3.88$ & $10.48$ & $6.8\times10^{-5}$   & $0.0003$             & Yes \\
+\midrule
+Asterix, 12k$^\dagger$ & $+1.27$ & $+33$ & $0.50$ & $3.33$ & $0.0104$ & -- & (Yes) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{claim_b_summary.pdf}
+    \caption{Bias of DQN (red) and Double DQN (blue) per each of the 5 MinAtar games, as a percentage of the true return. Each dot represents
+    one seed. The black bar is the mean over the 6 seeds. Left: measure M2 (last 1M steps, $\epsilon = 0.05$); right:
+    measure M3 (final network, $\epsilon = 0.05$). Asterix 12k is a supplementary target-update variant.}
+    \label{fig:claim3_summary}
+\end{figure}
+
+\subparagraph{Sub-claim 3.2 (Double DQN’s estimates are more accurate than DQN’s.)}
+
+\begin{table}[t]
+% \caption{DQN's and Double DQN's bias on 5 MinAtar games, measured as the average over the last 1M training steps (M2), over $n = 6$ seeds per game and algorithm. Bias is the mean $\max_a Q(s,a)$ over
+% the visited states minus the discounted return actually obtained from those states (units of discounted return); bias\,\% (in parentheses) is relative to that return. Diff.\ is the mean of $d = \text{bias}_{\text{Double}} - \text{bias}_{\text{DQN}}$ over the seeds, with a 95\% confidence interval. Holm $p$: one-sided paired $t$-test of
+% $H_0\colon \mathbb{E}[d] \ge 0$ against $H_1\colon \mathbb{E}[d] < 0$ ($\mathrm{df} = 5$), Holm-adjusted over
+% the five main games, for the supplementary row, unadjusted p;
+% % unadjusted values in Appendix~A.5
+% Lower: seeds in which Double DQN's bias is below DQN's. The sub-claim is judged on the
+% pooled one-sided sign test over all 30 pairs (row ``Pooled''), which supports it.
+% A one-sided Wilcoxon signed-rank test on $d$ gives $p = 0.0156$ for Asterix, Seaquest and Space Invaders,
+% $0.078$ for Breakout and $0.109$ for Freeway. $^\dagger$Additional: target network updated every
+% $12{,}000$ instead of $4{,}000$ steps; not part of the Holm correction, the pooled test or the verdict.}
+\caption{Sub-claim 3.2: bias of DQN and Double DQN per game under M2 ($n = 6$ paired seeds; Section~3.4),
+with bias\,\% in parentheses. Diff.: mean of $\text{bias}_{\text{Double}} - \text{bias}_{\text{DQN}}$ with
+95\% CI. Holm $p$: one-sided paired $t$-test of $H_1$: Double DQN lower. Lower: seeds in which Double DQN's
+bias is below DQN's. The verdict depends on the pooled sign test. $^\dagger$Supplementary, not part of the
+verdict.}
+\label{tab:b2}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Game} & \textbf{DQN} & \textbf{Double} & \textbf{Diff.\ (95\% CI)} & \textbf{Holm} $\boldsymbol{p}$ & \textbf{Lower} \\
+\midrule
+Asterix        & $2.69$ ($+70$) & $0.91$ ($+27$) & $-1.78$ [$-2.16$, $-1.40$] & $0.0002$ & 6/6 \\
+Breakout       & $5.58$ ($+92$) & $4.74$ ($+82$) & $-0.84$ [$-1.83$, $+0.16$] & $0.082$  & 5/6 \\
+Freeway        & $0.29$ ($+13$) & $0.24$ ($+11$) & $-0.05$ [$-0.13$, $+0.04$] & $0.121$  & 4/6 \\
+Seaquest       & $1.15$ ($+32$) & $0.29$ ($+9$)  & $-0.85$ [$-1.28$, $-0.43$] & $0.0052$ & 6/6 \\
+Space Invaders & $6.21$ ($+54$) & $3.78$ ($+34$) & $-2.43$ [$-3.03$, $-1.83$] & $0.0003$ & 6/6 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Pooled, 5 games} (one-sided sign test, unadjusted $p$)} & $4.2\times10^{-6}$ & 27/30 \\
+\midrule
+Asterix, 12k$^\dagger$ & $1.28$ ($+36$) & $0.06$ ($+2$) & $-1.22$ [$-1.68$, $-0.76$] & $0.0005$ & 6/6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subparagraph{Sub-claim 3.3 (Double DQN removes a lot of DQN’s overestimation.)}
+
+\begin{table}[t]
+\caption{Sub-claim 3.3: fraction of DQN's bias removed by Double DQN under M3 ($n = 6$ paired seeds;
+Section~3.4), with bias\,\% in parentheses. CI: two-sided 95\%; At least: one-sided 95\% lower bound
+(Fieller's method). $^\dagger$Supplementary.}
+\label{tab:b3}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Game} & \textbf{DQN} & \textbf{Double} & \textbf{Removed} & \textbf{95\% CI} & \textbf{At least} \\
+\midrule
+Asterix        & $2.36$ ($+60$) & $0.40$ ($+11$) & $83\%$ & [$33\%$, $107\%$]  & $49\%$  \\
+Breakout       & $4.05$ ($+61$) & $3.32$ ($+50$) & $18\%$ & [$3\%$, $31\%$]    & $6\%$   \\
+Freeway        & $0.23$ ($+10$) & $0.16$ ($+7$)  & $29\%$ & [$-29\%$, $74\%$]  & $-13\%$ \\
+Seaquest       & $1.36$ ($+28$) & $0.56$ ($+14$) & $59\%$ & [$-38\%$, $110\%$] & $-6\%$  \\
+Space Invaders & $4.80$ ($+39$) & $3.61$ ($+34$) & $25\%$ & [$-37\%$, $68\%$]  & $-21\%$ \\
+\midrule
+Asterix, 12k$^\dagger$ & $1.27$ ($+33$) & $-0.04$ ($+2$) & $103\%$ & [$-67\%$, $144\%$] & $20\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subparagraph{Sub-claim 3.4 (Double DQN’s estimates stay more stable throughout training.)}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{bias_over_training.pdf}
+    \caption{Bias of DQN (red) and Double DQN (blue) during training, as a percentage of the true return, from the periodic evaluations (every $50{,}000$ steps). Lines represent the mean over the 6 seeds, smoothed over 5 evaluations ($250{,}000$ steps). Shaded areas show standard error over seeds. Curves start once the smoothed mean return
+    exceeds $0.5$. Asterix 12k is a supplementary target-update variant.}
+    \label{fig:bias_over_training}
+\end{figure}
+
+\begin{table}[t]
+\caption{Sub-claim 3.4: fluctuation of the bias during training ($n = 6$ paired seeds). Standard deviation of the bias\,\% around a linear trend after $2.5$M steps (in Seaquest after $3.1$M, when
+learning starts), in percentage points. $p$: one-sided paired $t$-test of $H_1$: Double DQN fluctuates less.
+Steadier: seeds in which Double DQN fluctuates less. The pooled sign test used for the verdict. $^\dagger$Supplementary.}
+\label{tab:b4}
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Game} & \textbf{DQN} & \textbf{Double} & $\boldsymbol{p}$ & \textbf{Holm} $\boldsymbol{p}$ & \textbf{Steadier} \\
+\midrule
+Asterix        & $27.9$ & $25.9$ & $0.225$ & $1.000$ & 4/6 \\
+Breakout       & $20.0$ & $18.8$ & $0.232$ & $1.000$ & 4/6 \\
+Freeway        & $5.3$  & $5.7$  & $0.912$ & $1.000$ & 2/6 \\
+Seaquest       & $25.2$ & $22.3$ & $0.240$ & $1.000$ & 3/6 \\
+Space Invaders & $13.4$ & $12.5$ & $0.261$ & $1.000$ & 5/6 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Pooled, 5 games} (one-sided sign test)} & $0.18$ & 18/30 \\
+\midrule
+Asterix, 12k$^\dagger$ & $23.4$ & $24.9$ & $0.813$ & -- & 2/6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{Results beyond the original paper}
+
+\begin{guidance}
+Optional but strongly encouraged. Present any experiment that goes beyond the
+original paper: additional environments or baselines, ablations of components
+of the method, sensitivity to hyperparameters or random seeds, robustness to
+changes in the environment, or tests of assumptions made by the authors.
+Explain the question each experiment answers.
+\end{guidance}
+
+The original theorems assume that (i) all actions have identical true values, (ii) Double Q-learning uses two completely independent networks, and (iii) errors are i.i.d.\ Gaussian. In real Deep RL, none of these hold strictly. Below we test what changes when we relax each assumption (full proofs and extra plots in Appendix~\ref{appx:additional-results}).
+
+\paragraph{Question 1: Does Q-learning still overestimate when one action is genuinely better than the rest ($\Delta > 0$)?}
+Suppose one optimal action has true value $V_*(s)$ while the other $m-1$ actions are worse by an \emph{action gap} $\Delta \ge 0$. Under Theorem~1's single-snapshot zero-sum error constraint ($\sum_a \epsilon_a = 0$, mean-square $C > 0$), the worst-case lower bound drops one-for-one with the action gap (proof in Appendix~\ref{appx:additional-results}):
+\begin{equation}
+    \min_{\epsilon}\left(\max_a Q_t(s,a) - V_*(s)\right) = \max\!\left(\sqrt{\frac{C}{m-1}} - \Delta,\; -\sqrt{(m-1)C}\right).
+    \label{eq:gap_bound}
+\end{equation}
+In plain terms, once the gap $\Delta$ exceeds $\sqrt{C/(m-1)}$, Theorem~1 no longer guarantees overestimation in a single snapshot. Q-learning can underestimate if the optimal action happens to get hit with a large negative error ($\epsilon_{a^*}=-\sqrt{(m-1)C}$) while suboptimal actions get small positive errors. \emph{On average} across random zero-mean noise ($\mathbb{E}[\epsilon_a]=0$), however, Q-learning still never underestimates: by Jensen's inequality, $\mathbb{E}[\max_a Q_t(s,a)] \ge \max_a \mathbb{E}[Q_t(s,a)] = V_*(s)$ for every $\Delta \ge 0$. A larger gap simply shrinks Q-learning's average overestimation toward zero. (Appendix~\ref{appx:additional-results} also derives the matching upper bound $\sqrt{(m-1)C}$ for Q-learning and full range $[-\sqrt{(m-1)C}, +\sqrt{(m-1)C}]$ for Double Q-learning.)
+
+\paragraph{Question 2: What happens in Double DQN when networks are correlated ($\rho > 0$) and actions have different values ($\Delta > 0$)?}
+In Double DQN, the target network $\theta_t^-$ is just a periodically synced copy of the online network $\theta_t$ trained on the same replay buffer, so their estimation errors have positive correlation $\rho = \mathrm{corr}(\epsilon_a, \epsilon_a')$. Modeling $(\epsilon_a, \epsilon_a')$ as bivariate Gaussian with mean $0$, variance $\sigma^2$, and correlation $\rho$ yields two clear insights (proofs in Appendix~\ref{appx:additional-results}):
+\begin{enumerate}
+    \item \textbf{With equal action values ($\Delta = 0$, any $m \ge 2$):} Double Q-learning inherits an exact fraction $\rho$ of Q-learning's overestimation, $B_{\mathrm{DoubleQ}}(m,\sigma,\rho) = \rho\,B_{\mathrm{Q}}(m,\sigma)$. Right after a target-network copy ($\rho = 1$), Double DQN overestimates just as much as standard DQN; it is unbiased only when $\rho = 0$.
+    \item \textbf{With an action gap ($\Delta > 0$):} For two actions ($m=2$), Double Q-learning's bias splits cleanly into two competing effects:
+    \begin{equation}
+        B_{\mathrm{DoubleQ}}(\Delta,\sigma,\rho) = \underbrace{-\Delta\,\Phi\!\left(-\frac{\Delta}{\sqrt{2}\sigma}\right)}_{\text{underestimation (wrong action chosen)}} + \underbrace{\rho\,\frac{\sigma}{\sqrt{\pi}}\exp\!\left(-\frac{\Delta^2}{4\sigma^2}\right)}_{\text{overestimation (correlated noise)}},
+        \label{eq:unified_m2}
+    \end{equation}
+    where $\Phi$ is the standard normal CDF. The first term is negative because noise occasionally tricks the online network into picking the suboptimal action. The second term is positive whenever $\rho > 0$ because correlated errors cause the target network to agree with the online network's upward noise. As Figure~\ref{fig:phase_diagram} shows, fully independent Double Q-learning ($\rho = 0$) strictly \emph{underestimates} for every $\Delta > 0$ (worst case $-0.2404\sigma$ at $\Delta/\sigma \approx 1.063$), while standard Q-learning ($\rho = 1$) always overestimates. Double DQN is truly unbiased only along the exact balance curve $\rho = \rho^*(\Delta) \equiv \frac{\sqrt{\pi}\Delta}{\sigma}\exp(\frac{\Delta^2}{4\sigma^2})\Phi(-\frac{\Delta}{\sqrt{2}\sigma})$ separating net overestimation ($\rho > \rho^*$) from net underestimation ($\rho < \rho^*$). For \emph{any} number of actions $m \ge 2$, the same trade-off holds as a weighted average between independent Double Q-learning ($\rho=0$) and Q-learning ($\rho=1$):
+    \begin{equation}
+        B_{\mathrm{DoubleQ}}(\boldsymbol{\Delta},\sigma,\rho) = (1-\rho)\,\mathbb{E}[-\Delta_{\hat{a}}] + \rho\,B_{\mathrm{Q}}(\boldsymbol{\Delta},\sigma).
+        \label{eq:convex_id}
+    \end{equation}
+\end{enumerate}
+Monte Carlo simulations across $m \in \{2,8,10,64\}$ ($200{,}000$ trials per $(\Delta,\rho)$ cell, seed \texttt{7}; heatmaps in Appendix~\ref{appx:additional-results}) closely confirm both Equation~(\ref{eq:unified_m2}) ($m=2$: max error $0.0034$, max $\mathrm{SE} = 0.0025$) and an independent-split check of Equation~(\ref{eq:convex_id}) ($m \in \{8,10,64\}$: max error $0.0051$, max $\mathrm{SE} = 0.0031$), showing that larger action spaces amplify both overestimation at high $\rho$ and underestimation at low $\rho$.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.90\linewidth]{fig_e1_5_theorem4_slices.pdf}
+    \caption{Analytical Double Q-learning bias for $m=2$ under bivariate Gaussian errors (Equation~\ref{eq:unified_m2}). \emph{Left:} Normalized bias $B_{\mathrm{DoubleQ}}/\sigma$ vs.\ action gap $\Delta/\sigma$ across $\rho \in \{0, 0.25, 0.5, 0.75, 1\}$. \emph{Right:} Zero-bias critical curve $\rho^*(\Delta)$ separating net overestimation ($\rho > \rho^*$, red) from net underestimation ($\rho < \rho^*$, blue).}
+    \label{fig:phase_diagram}
+\end{figure}
+
+\paragraph{Question 3: Does Claim~1 change when errors are non-Gaussian or correlated across actions?}
+In Figure~1 of the original paper, every action's error is an independent bell curve ($\mathcal{N}(0,1)$). In real Deep RL, TD errors are often skewed or heavy-tailed, and all action outputs share the same neural network layers, causing errors across actions in the same state to move together. Testing both effects under equal action values and fixed variance ($\sigma^2 = 1$) reveals two opposite outcomes (Figure~\ref{fig:non_iid}; proof in Appendix~\ref{appx:additional-results}):
+\begin{enumerate}
+    \item \textbf{Error shape strongly affects Q-learning, but not independent Double Q-learning:} Because the $\max$ operator actively grabs the largest positive outlier across all $m$ actions, heavy or right-skewed tails amplify overestimation even when total error variance is unchanged. At $m=64$ ($100{,}000$ trials, seed \texttt{2026}), Q-learning's bias spans nearly a fourfold range: from $+0.9844 \pm 0.0000$ (left-skewed $1-\mathrm{Exp}(1)$) and $+1.6787 \pm 0.0002$ ($\mathrm{Uniform}[-\sqrt{3},\sqrt{3}]$), through $+2.3447 \pm 0.0014$ ($\mathcal{N}(0,1)$), up to $+2.8653 \pm 0.0029$ ($\mathrm{Laplace}$), $+3.0925 \pm 0.0072$ (heavy-tailed Student-$t_3/\sqrt{3}$), and $+3.7481 \pm 0.0040$ (right-skewed $\mathrm{Exp}(1)-1$). Independent Double Q-learning stays unbiased for all six distributions (max $|\text{bias}| = 0.0080$, $\mathrm{SE} \le 0.0032$).
+    \item \textbf{Shared errors across actions shrink overestimation:} Modeling a shared state-representation error $Z$ alongside action-specific noise $\xi_a$ via $\epsilon_a = \sqrt{r}\,Z + \sqrt{1-r}\,\xi_a$ (cross-action correlation $r \in [0,1]$), the shared term shifts every action equally and therefore does not help any action win the $\max$. As a result, Q-learning's bias drops cleanly as $B_{\mathrm{Q}}(m,\sigma,r) = \sqrt{1-r}\,\sigma c_m$, reaching $0$ as $r \to 1$. Simulations ($100{,}000$ trials) match this formula across $m \in \{2,10,64\}$ within $0.0063$ ($\mathrm{SE} = 0.0032$).
+\end{enumerate}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.92\linewidth]{fig_e1_7_non_iid.pdf}
+    \caption{Sensitivity of Claim~1 to the i.i.d.\ $\mathcal{N}(0,1)$ assumption ($100{,}000$ trials per point, seed \texttt{2026}; error bars are smaller than markers). \emph{Left:} Q-learning bias across six zero-mean, unit-variance distributions vs.\ number of actions $m$. \emph{Right:} Q-learning bias vs.\ cross-action correlation $r$, confirming the exact $\sqrt{1-r}\,\sigma c_m$ scaling (solid curves; circles show Monte Carlo estimates).}
+    \label{fig:non_iid}
+\end{figure}
+
+\paragraph{Additional Deep RL experiments.}
+\todo{ablations, sensitivity to target update period $\tau$ / seeds, or additional environments.}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\begin{guidance}
+Indicative length: 1 to 1.5 pages. Interpret your results. Overall, do they
+support the claims of the original paper? When your results differ, what are
+the possible explanations (missing details in the paper, implementation
+differences, hyperparameters, compute limits, randomness, etc.)? Be honest about the
+strengths and weaknesses of your own study: a well-documented failure to
+reproduce a claim is a valid and useful result.
+\end{guidance}
+
+\todo{Discussion of the results.}
+
+\subsection{What was easy}
+
+\begin{guidance}
+Which parts of the original work were easy to reproduce, and why (e.g., clean
+and documented code, clear description of the algorithm, all hyperparameters
+reported)? Be precise, and keep it focused on the main points. 
+\end{guidance}
+
+\todo{What was easy.}
+
+\subsection{What was difficult}
+
+\begin{guidance}
+Which parts were difficult, and why (e.g., missing hyperparameters, unclear
+implementation details, deprecated dependencies, prohibitive compute)? Do not
+blame the authors: describe the difficulty factually and say how you dealt
+with it. This is useful feedback for future authors and readers. 
+\end{guidance}
+
+\todo{What was difficult.}
+
+\subsection{Communication with the original authors}
+
+\begin{guidance}
+If you contacted the authors, summarize what you asked and what they answered.
+If you did not contact them, simply say so.
+\end{guidance}
+
+\todo{Communication with the original authors.}
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+\begin{guidance}
+Indicative length: about half a page. Recall what you did and your main
+findings, the main limitations of your study, and what you would do next with
+more time or compute. Do not introduce new results here.
+\end{guidance}
+
+\todo{Conclusion.}
+
+% ---------------------------------------------------------------------
+% END OF MAIN CONTENT (8--12 pages). Everything below does not count
+% towards the page limit.
+% ---------------------------------------------------------------------
+
+\subsubsection*{Member Contributions}
+
+\begin{guidance}
+This statement is mandatory. Describe the contribution of each group member to
+the project, e.g., literature review, understanding of the original paper,
+implementation, running the experiments, analysis of the results, and writing
+of the report. Indicate who was responsible for each part of the code and of
+the report. All group members must have read this statement.
+\end{guidance}
+
+\begin{itemize}
+    \item \textbf{Group member 1:} \todo{contributions}
+    \item \textbf{Group member 2:} \todo{contributions}
+    \item \textbf{Group member 3:} \todo{contributions}
+    \item \textbf{Group member 4:} \todo{contributions}
+\end{itemize}
+
+\subsubsection*{AI Use Disclosure}
+
+\begin{guidance}
+This statement is mandatory. State whether you used generative AI tools (e.g.,
+ChatGPT, Claude, Gemini, GitHub Copilot, or AI-based translation and grammar
+tools) at any stage of the project. If you did, specify for each use:
+\begin{itemize}
+  \item which tool you used;
+  \item what you used it for, e.g., understanding the original paper, literature
+  search, writing or debugging code, generating plotting scripts, or writing,
+  editing or translating parts of the report (name the sections);
+  \item how you checked its output (e.g., code tests, comparison with the
+  paper, manual proofreading).
+\end{itemize}
+The group remains fully responsible for the correctness of the code, the
+results and the text, including any part produced with the help of AI tools.
+If you did not use any AI tool, write ``We did not use generative AI tools in
+this project.''
+\end{guidance}
+
+\todo{AI use disclosure.}
+
+\subsubsection*{Acknowledgments}
+
+\todo{Optional. Thank anyone who helped you, e.g., the original authors if they
+answered your questions.}
+
+\bibliography{main}
+\bibliographystyle{tmlr}
+
+\appendix
+
+\section{Additional results}
+\label{appx:additional-results}
+
+This appendix provides the full proofs and supplementary synthetic figures referenced in Sections~\ref{sec:method} and~\ref{sec:results}, followed by additional Deep RL results. Throughout, $a^*$ denotes a true optimal action ($Q_*(s,a^*) = V_*(s)$), $\hat{a} = \arg\max_a Q_t(s,a)$ denotes the greedy action selected by $Q_t$, and $\epsilon_a = Q_t(s,a) - Q_*(s,a)$, $\epsilon_a' = Q_t'(s,a) - Q_*(s,a)$ denote estimation errors.
+
+\subsection{Full Reproduction of Figure~2 (Claim~2)}
+\label{appx:fig2}
+
+Figure~\ref{fig:fig2_repro} displays the complete $3\times 3$ reproduction of Figure~2 of \citet{vanHasselt2016} summarized in Table~\ref{tab:fig2_comparison}, fitted via orthogonal Chebyshev polynomials on $[-6,6]$ and evaluated on $1{,}201$ uniform points.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]{fig_e1_6_figure2_repro.pdf}
+    \caption{Reproduction of Figure~2 of \citet{vanHasselt2016} using Chebyshev polynomial fits on $[-6,6]$ ($1{,}201$ evaluation points; deterministic fits, no random seeds). Rows show $Q_*(s,a)=\sin(s)$ ($d=6$), $Q_*(s,a)=2e^{-s^2}$ ($d=6$), and $Q_*(s,a)=2e^{-s^2}$ ($d=9$). Columns show the true value with one action's 11-point fit, all 10 action fits with $\max_a Q_t$, and spatial estimation errors for Q-learning (orange) vs.\ Double Q-learning (blue, $(i+5)\bmod 10$ pairing). All six spatial means match the original paper.}
+    \label{fig:fig2_repro}
+\end{figure}
+
+\subsection{Complete Deterministic Bounds and SLSQP Verification (Claim~1 \& Question~1)}
+\label{appx:det-bounds}
+
+We first prove a universal coordinate bound under the deterministic constraints of Theorem~1, which immediately yields the tight upper bound for Q-learning, the full range for Double Q-learning, and the proof of Equation~\ref{eq:gap_bound}.
+
+\begin{lemma}[Universal Coordinate Bound]
+\label{lem:coord}
+Let $\epsilon \in \mathbb{R}^m$ ($m \ge 2$) satisfy $\sum_{a=1}^m \epsilon_a = 0$ and $\frac{1}{m}\sum_{a=1}^m \epsilon_a^2 = C > 0$. Then for every $j \in \{1,\dots,m\}$,
+\begin{equation}
+    |\epsilon_j| \le \sqrt{(m-1)C},
+\end{equation}
+with equality attained at $\epsilon_j = \pm\sqrt{(m-1)C}$ and $\epsilon_a = \mp\sqrt{C/(m-1)}$ for all $a \neq j$.
+\end{lemma}
+
+\begin{proof}
+Fix any $j \in \{1,\dots,m\}$. By the zero-sum constraint, $\sum_{a \neq j} \epsilon_a = -\epsilon_j$. Applying Cauchy--Schwarz to the $m-1$ remaining coordinates gives $\sum_{a \neq j} \epsilon_a^2 \ge \frac{1}{m-1}\left(\sum_{a \neq j} \epsilon_a\right)^2 = \frac{\epsilon_j^2}{m-1}$. Substituting into $\sum_{a=1}^m \epsilon_a^2 = mC$ yields
+\begin{equation}
+    mC = \epsilon_j^2 + \sum_{a \neq j} \epsilon_a^2 \ge \epsilon_j^2\!\left(1 + \frac{1}{m-1}\right) = \frac{m}{m-1}\epsilon_j^2 \;\Longrightarrow\; |\epsilon_j| \le \sqrt{(m-1)C}.
+\end{equation}
+Direct substitution verifies that $\epsilon_j = \pm\sqrt{(m-1)C}$ and $\epsilon_a = \mp\sqrt{C/(m-1)}$ ($a \neq j$) satisfy both constraints and attain equality.
+\end{proof}
+
+\begin{proposition}[Complete Deterministic Range under Equal Action Values]
+\label{prop:det_range}
+Under the assumptions of Theorem~1 of \citet{vanHasselt2016} ($m \ge 2$), the Q-learning error $\epsilon_{\mathrm{Q}} = \max_a \epsilon_a$ satisfies the tight bounds $\sqrt{C/(m-1)} \le \epsilon_{\mathrm{Q}} \le \sqrt{(m-1)C}$. If $Q_t'$ satisfies the same constraints, the Double Q-learning error $\epsilon_{\mathrm{DQ}} = \epsilon_{\hat{a}}'$ spans the tight symmetric range $-\sqrt{(m-1)C} \le \epsilon_{\mathrm{DQ}} \le +\sqrt{(m-1)C}$.
+\end{proposition}
+
+\begin{proof}
+The lower bound $\epsilon_{\mathrm{Q}} \ge \sqrt{C/(m-1)}$ is Theorem~1. Applying Lemma~\ref{lem:coord} to $j = \hat{a}$ for $\epsilon$ gives $\epsilon_{\mathrm{Q}} = \epsilon_{\hat{a}} \le \sqrt{(m-1)C}$, and applying Lemma~\ref{lem:coord} to $j = \hat{a}$ for $\epsilon'$ gives $|\epsilon_{\mathrm{DQ}}| = |\epsilon_{\hat{a}}'| \le \sqrt{(m-1)C}$, with tightness achieved by the constructions in Lemma~\ref{lem:coord}.
+\end{proof}
+
+Figure~\ref{fig:det_bounds} numerically verifies both the lower bound of Theorem~1 and the upper bound of Proposition~\ref{prop:det_range} via constrained epigraph SLSQP optimization across $m \in \{2,4,\dots,1024\}$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.68\linewidth]{fig_e1_2_deterministic_bounds.pdf}
+    \caption{Numerical verification of Theorem~1 and Proposition~\ref{prop:det_range} via smooth epigraph SLSQP optimization (\texttt{ftol=1e-10}, \texttt{maxiter=500}, seed \texttt{42}, $C=1$; 100 starts for $m \le 64$, 20 for $m \le 256$, and 5 for $m \le 1024$). Numerical minima (blue squares) and maxima (red circles) match $\sqrt{C/(m-1)}$ and $\sqrt{(m-1)C}$ to within $10^{-11}$.}
+    \label{fig:det_bounds}
+\end{figure}
+
+\begin{proof}[Proof of Equation~\ref{eq:gap_bound} (Deterministic Action-Gap Generalization)]
+Since $Q_t(s,a^*) = V_*(s) + \epsilon_{a^*}$ and $Q_t(s,a) = V_*(s) - \Delta + \epsilon_a$ for $a \neq a^*$,
+\begin{equation}
+    \epsilon_{\mathrm{Q}} \equiv \max_a Q_t(s,a) - V_*(s) = \max\!\left(\epsilon_{a^*},\; \max_{a \neq a^*}(\epsilon_a - \Delta)\right).
+    \label{eq:appx_epsq}
+\end{equation}
+\emph{Lower bound:} Applying Lemma~\ref{lem:coord} to $j = a^*$ yields $\epsilon_{\mathrm{Q}} \ge \epsilon_{a^*} \ge -\sqrt{(m-1)C}$. Next, suppose for contradiction that $\epsilon_{\mathrm{Q}} < \sqrt{\frac{C}{m-1}} - \Delta$. By \eqref{eq:appx_epsq}, this requires both $\epsilon_{a^*} < \sqrt{\frac{C}{m-1}} - \Delta \le \sqrt{\frac{C}{m-1}}$ and $\max_{a \neq a^*} \epsilon_a < \sqrt{\frac{C}{m-1}}$, so $\max_{1 \le a \le m} \epsilon_a < \sqrt{\frac{C}{m-1}}$, contradicting Theorem~1. Hence $\epsilon_{\mathrm{Q}} \ge \max\!\left(\sqrt{\frac{C}{m-1}} - \Delta,\, -\sqrt{(m-1)C}\right)$.
+
+\emph{Tightness:} Setting $\epsilon_{a^*} = -\sqrt{(m-1)C}$ and $\epsilon_a = +\sqrt{\frac{C}{m-1}}$ for all $a \neq a^*$ satisfies $\sum_{a=1}^m \epsilon_a = 0$ and $\sum_{a=1}^m \epsilon_a^2 = mC$, and substituting into \eqref{eq:appx_epsq} attains the lower bound for every $\Delta \ge 0$.
+\end{proof}
+
+\subsection{Proofs and Multi-Action Heatmaps for Correlated Estimators (Question~2)}
+\label{appx:corr-proofs}
+
+\begin{proof}[Proof of Equal-Value Scaling ($B_{\mathrm{DoubleQ}} = \rho B_{\mathrm{Q}}$)]
+Under the bivariate normal model with correlation $\rho \in [-1,1]$, write the orthogonal decomposition $\epsilon_a' = \rho \epsilon_a + \sqrt{1 - \rho^2}\,\eta_a$, where $\eta_a \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0,\sigma^2)$ is independent of $\{\epsilon_1,\dots,\epsilon_m\}$. Because $\hat{a} = \arg\max_a \epsilon_a$ depends only on $\{\epsilon_1,\dots,\epsilon_m\}$ (and is almost surely unique), it is independent of $\{\eta_1,\dots,\eta_m\}$. By the law of total expectation, $\mathbb{E}[\eta_{\hat{a}}] = \sum_{a=1}^m \mathbb{P}(\hat{a}=a)\mathbb{E}[\eta_a] = 0$, giving $B_{\mathrm{DoubleQ}}(m,\sigma,\rho) = \mathbb{E}[\epsilon_{\hat{a}}'] = \rho\,\mathbb{E}[\epsilon_{\hat{a}}] = \rho\,B_{\mathrm{Q}}(m,\sigma)$.
+\end{proof}
+
+\begin{proof}[Proof of Equation~\ref{eq:unified_m2} ($m=2$ Unified Bias Decomposition)]
+Without loss of generality, set $V_*(s) = 0$, so $Q(s,a_1) = \epsilon_1$ and $Q(s,a_2) = -\Delta + \epsilon_2$. The online estimator selects $\hat{a} = a_1$ if $\epsilon_1 - \epsilon_2 > -\Delta$ and $\hat{a} = a_2$ otherwise. Applying $\epsilon_a' = \rho\epsilon_a + \sqrt{1-\rho^2}\,\eta_a$ removes the zero-mean independent $\eta_a$ terms upon taking expectations:
+\begin{equation}
+    B_{\mathrm{DoubleQ}}(\Delta,\sigma,\rho) = -\Delta\,\mathbb{P}(\epsilon_1 - \epsilon_2 < -\Delta) + \rho\,\mathbb{E}\!\left[\epsilon_1\mathbb{I}(\epsilon_1 - \epsilon_2 > -\Delta) + \epsilon_2\mathbb{I}(\epsilon_1 - \epsilon_2 < -\Delta)\right].
+\end{equation}
+Define $D = \epsilon_1 - \epsilon_2$ and $S = \epsilon_1 + \epsilon_2$. Since $\epsilon_1,\epsilon_2 \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0,\sigma^2)$ and $\mathrm{Cov}(S,D) = 0$, $S$ and $D$ are independent $\mathcal{N}(0, 2\sigma^2)$ variables. Thus $\mathbb{P}(D < -\Delta) = \Phi(-\Delta/(\sqrt{2}\sigma))$. Substituting $\epsilon_1 = \frac{S+D}{2}$, $\epsilon_2 = \frac{S-D}{2}$ and using $\mathbb{E}[S]=0$ with $S \perp D$:
+\begin{align}
+    \mathbb{E}\!\left[\epsilon_1\mathbb{I}(D > -\Delta) + \epsilon_2\mathbb{I}(D < -\Delta)\right]
+    &= \frac{1}{2}\mathbb{E}\!\left[D\mathbb{I}(D > -\Delta) - D\mathbb{I}(D < -\Delta)\right] \nonumber \\
+    &= \int_{\Delta}^{\infty} \frac{u}{2\sqrt{\pi}\sigma} e^{-u^2/(4\sigma^2)}\,du
+     = \left[-\frac{\sigma}{\sqrt{\pi}}e^{-u^2/(4\sigma^2)}\right]_{\Delta}^{\infty}
+     = \frac{\sigma}{\sqrt{\pi}}\exp\!\left(-\frac{\Delta^2}{4\sigma^2}\right).
+\end{align}
+Combining both terms yields \eqref{eq:unified_m2}. For $\rho = 1$, strict positivity $B_{\mathrm{Q}}(\Delta,\sigma) > 0$ follows because $\max(\epsilon_1, \epsilon_2 - \Delta) \ge \epsilon_1$ everywhere and strictly exceeds $\epsilon_1$ on the positive-probability event $\{\epsilon_2 - \Delta > \epsilon_1\}$, so $B_{\mathrm{Q}}(\Delta,\sigma) > \mathbb{E}[\epsilon_1] = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Equation~\ref{eq:convex_id} (General $m$-Action Identity)]
+Setting $V_*(s) = 0$ and $Q_*(s,a) = -\Delta_a$, we have $Q'(s,\hat{a}) = -\Delta_{\hat{a}} + \epsilon_{\hat{a}}'$. Substituting $\epsilon_a' = \rho\epsilon_a + \sqrt{1-\rho^2}\,\eta_a$ and using $\mathbb{E}[\eta_{\hat{a}}] = 0$ yields
+\begin{equation}
+    B_{\mathrm{DoubleQ}}(\boldsymbol{\Delta},\sigma,\rho)
+    = \mathbb{E}[-\Delta_{\hat{a}}] + \rho\,\mathbb{E}[\epsilon_{\hat{a}}]
+    = (1-\rho)\,\mathbb{E}[-\Delta_{\hat{a}}] + \rho\,\mathbb{E}[-\Delta_{\hat{a}} + \epsilon_{\hat{a}}]
+    = (1-\rho)\,\mathbb{E}[-\Delta_{\hat{a}}] + \rho\,B_{\mathrm{Q}}(\boldsymbol{\Delta},\sigma).
+\end{equation}
+For $\rho \in [0,1]$, this is a convex combination of independent Double Q-learning bias ($\rho=0$) and standard Q-learning bias ($\rho=1$).
+\end{proof}
+
+Figure~\ref{fig:stress_heatmap} extends Figure~\ref{fig:phase_diagram} across $m \in \{2,8,10,64\}$ via Monte Carlo simulation. Larger action spaces amplify both extremes, and for $m=64$ the deepest underestimation shifts beyond $\Delta = \sigma$ toward $\Delta \ge 2\sigma$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\linewidth]{fig_e1_5_heatmap.pdf}
+    \caption{Monte Carlo estimates of Double Q-learning bias $B_{\mathrm{DoubleQ}}(\Delta,\sigma=1,\rho)$ across $m \in \{2,8,10,64\}$ ($200{,}000$ trials per cell, seed \texttt{7}). Gap structure: one optimal action at $0$ and $m-1$ suboptimal actions at $-\Delta$. Blue denotes net underestimation ($B < 0$) and red denotes net overestimation ($B > 0$). Across all cells, estimates match Equation~\ref{eq:unified_m2} ($m=2$: max discrepancy $0.0034$, max cell $\mathrm{SE} = 0.0025$) and an independent-split evaluation of Equation~\ref{eq:convex_id} ($m \in \{8,10,64\}$: max discrepancy $0.0051$, max cell $\mathrm{SE} = 0.0031$).}
+    \label{fig:stress_heatmap}
+\end{figure}
+
+\subsection{Proof of Cross-Action Correlation Scaling (Question~3)}
+\label{appx:non-iid}
+
+\begin{proof}[Proof of $B_{\mathrm{Q}}(m,\sigma,r) = \sqrt{1-r}\,\sigma c_m$]
+Let $Z, \xi_1, \dots, \xi_m \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0,\sigma^2)$ and set $\epsilon_a = \sqrt{r}\,Z + \sqrt{1-r}\,\xi_a$ for $r \in [0,1]$. Then $\mathbb{E}[\epsilon_a] = 0$, $\mathrm{Var}(\epsilon_a) = \sigma^2$, and $\mathrm{corr}(\epsilon_a,\epsilon_b) = r$ for all $a \neq b$. Since $\sqrt{r}\,Z$ is constant across actions $a$,
+\begin{equation}
+    B_{\mathrm{Q}}(m,\sigma,r)
+    = \mathbb{E}\!\left[\max_{1 \le a \le m}\!\left(\sqrt{r}\,Z + \sqrt{1-r}\,\xi_a\right)\right]
+    = \sqrt{r}\,\mathbb{E}[Z] + \sqrt{1-r}\,\mathbb{E}\!\left[\max_{1 \le a \le m}\xi_a\right]
+    = \sqrt{1-r}\,\sigma c_m.
+\end{equation}
+Furthermore, because adding an identical state error $\sqrt{r}\,Z$ to every action does not change $\hat{a} = \arg\max_a Q_t(s,a)$, adding an independent zero-mean shared state error $(Z, Z')$ in the correlated action-gap setting simply replaces $\sigma$ with $\sigma_{\mathrm{eff}} = \sigma\sqrt{1-r}$ in Equation~\eqref{eq:unified_m2}.
+\end{proof}
+
+\subsection{Additional Deep RL Results}
+\label{appx:deeprl}
+
+\todo{full hyperparameter tables, per-environment/per-seed learning curves, and extra Deep RL ablations.}
+
+\end{document}

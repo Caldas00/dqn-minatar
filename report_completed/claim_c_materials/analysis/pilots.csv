@@ -1,0 +1,7 @@
+set,metric,dqn,double,diff_mean
+runs_pilot_g999_breakout,final_score,"[np.float64(10.75), np.float64(13.05)]","[np.float64(8.27), np.float64(12.48)]",-1.5250000000000004
+runs_pilot_g999_breakout,best_score,"[np.float64(9.81), np.float64(9.81)]","[np.float64(9.41), np.float64(11.76)]",0.7749999999999995
+runs_pilot_g999_breakout,final_bias,"[np.float64(10.658971799061717), np.float64(9.427720938195726)]","[np.float64(4.73364434833348), np.float64(2.0757639791142566)]",-6.638642204904853
+runs_pilot_lr1e3_breakout,final_score,"[np.float64(13.16), np.float64(14.64)]","[np.float64(8.84), np.float64(15.78)]",-1.5900000000000007
+runs_pilot_lr1e3_breakout,best_score,"[np.float64(16.98), np.float64(14.28)]","[np.float64(16.25), np.float64(10.68)]",-2.165
+runs_pilot_lr1e3_breakout,final_bias,"[np.float64(6.541066453713799), np.float64(5.3826005875610825)]","[np.float64(4.686851651474272), np.float64(3.345056027520947)]",-1.9458796811398313
